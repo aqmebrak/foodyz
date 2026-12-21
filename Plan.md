@@ -1,7 +1,12 @@
 # Foodyz — Plan
 
-Status as of 2026-11-09, verified against the code on `main`. Finished phases are kept as one-liners;
-history lives in git. Open work is in **Remaining work** at the bottom.
+Status as of 2026-12-21, verified against the code on `main`. Finished phases are kept as one-liners;
+history lives in git.
+
+**Going forward, new work is planned with the Superpowers workflow, not in this file:**
+brainstorm → spec in `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md` → plan in
+`docs/superpowers/plans/YYYY-MM-DD-<topic>.md` (checkbox tasks) → implement on a `feat/…` / `fix/…` branch → PR.
+This file only keeps the history table and the small open-items list below.
 
 ---
 
@@ -29,6 +34,9 @@ history lives in git. Open work is in **Remaining work** at the bottom.
 | 21 Sage design | Sage-mist page `#EDF1E8`, paper cards `#F7F9F3` (no pure white), sage-basil primary `#3D6B50`, light leaf sidebar, sage-tinted gray overrides, contrast ≥ AA. **Dark mode removed — single light theme** (`dark:` variant neutralised). PR #15. |
 | 22 Map pins + e2e | `parseGoogleMapsUrl` prefers the `!3d!4d` place pin over the `@` camera centre (fixes shops drawn in the river); short Maps links expanded on save (`lib/maps-url.ts`, allowlisted hosts); `slugify` strips accents properly; `/flan` revalidated on location create/delete; id validation on deletes; lookup forms now show server errors; e2e grew from 20 to 63 tests (auth, recipe delete, cook mode, lookups, full create/edit, flan quick-log + marker position); flan delete test race fixed. |
 | 23 Shop editing + sidebar | `/flans/shops` (under Flans, in the Admin submenu): every shop with its flans (tried / not tried, read-only) and editable **name** + Maps URL via `updatePastryLocation` (live position preview, warning when no position found). Short links (`maps.app.goo.gl`) are expanded on save by following only the short-link hop(s) (the first redirect already holds the `!3d!4d` pin; fetching the full URL only bounces through `consent.google.com`), keeping the last good URL on any failure. Desktop sidebar split into everyday items + collapsible "Admin" submenu pinned at the bottom (shared `nav-items.ts` with the mobile More sheet). |
+| 24 Public flan map | Unauthenticated read-only `/lyon-flans` (noindex) fed by `lib/public-flans.ts`, `FlanPageClient readOnly`; proxy exempts only that exact path. Spec/plan: `docs/superpowers/{specs,plans}/2026-11-15-public-flan-map*`. PR #18. |
+| 25 PWA | Richer manifest, hand-written `public/sw.js` (shell precache + network-first cache of recent recipes / `/flan`), `offline.html`, install prompt in `MoreSheet`, caches cleared on sign-out. Spec/plan: `docs/superpowers/{specs,plans}/2026-11-15-pwa*`. PR #19. |
+| 26 Cleanup | Fixed the `IngredientCombobox` set-state-in-effect lint error (autoOpen now seeds initial state); recipe delete from the list shows a toast; tags on the recipe detail page link to `/recipes?tag=…`. |
 
 **Manual follow-up for Phase 20:** open Prisma Studio against production and delete orphan `E2E Recipe …` rows left by past e2e runs.
 
@@ -36,17 +44,15 @@ history lives in git. Open work is in **Remaining work** at the bottom.
 
 ## Current test coverage
 
-- **Unit (Vitest):** 200 tests, 16 files — Server Actions (mocked `db`), pure libs (utils incl. Maps URL parsing + slugify, maps-url short-link expansion, rate-limit, steps, timers, parse-ingredients, filters, recipe-progress, form-draft).
-- **E2E (Playwright, test DB):** 70 tests — `public`, `auth`, `recipe-create` / `recipe-edit` / `recipe-delete`, `cook-mode`, `lookups`, `flan` (admin CRUD), `flan-map` (quick-log, marker position), `shops` (shop URL editing), `navigation` (sidebar). Skipped: photo upload (needs Vercel Blob).
+- **Unit (Vitest):** 221 tests, 21 files — Server Actions (mocked `db`), pure libs (utils incl. Maps URL parsing + slugify, maps-url short-link expansion, rate-limit, steps, timers, parse-ingredients, filters, recipe-progress, form-draft).
+- **E2E (Playwright, test DB):** 78 tests — `public`, `auth`, `recipe-create` / `recipe-edit` / `recipe-delete`, `cook-mode`, `lookups`, `flan` (admin CRUD), `flan-map` (quick-log, marker position), `shops` (shop URL editing), `navigation` (sidebar). Skipped: photo upload (needs Vercel Blob).
 
 ---
 
-## Remaining work (ordered by value)
+## Open items
 
-1. **Verify map fix on real data** (owner, 10 min): open `/flan` against production and check no pin sits in water. Fix wrong or missing pins from `/flans/shops` (paste a full or `maps.app.goo.gl` link and save). Optional: read-only script listing locations whose parsed pin moved.
-2. **Pre-existing lint error** — `IngredientCombobox.tsx:123` setState synchronously in an effect (React compiler rule). Fix or refactor.
-3. **Recipe delete from the list** gives no toast / redirect feedback (only delete from the edit page goes to `/recipes?deleted=1`). Consistency call.
-4. **Tag click-through** (optional): link tags on the recipe detail page to `/recipes` pre-filtered.
-5. **Mobile Safari e2e logs** an uncaught `TypeError at measure` from the dev server on `/flan`; tests pass. Investigate if it shows up in real use.
+1. **Verify map fix on real data** (owner, 10 min): open `/flan` against production and check no pin sits in water. Fix wrong or missing pins from `/flans/shops` (paste a full or `maps.app.goo.gl` link and save).
+2. **Mobile Safari e2e logs** an uncaught `TypeError at measure` from the dev server on `/flan`; tests pass. Not reproduced yet (likely `useSheetMetrics` in `FlanSheet.tsx`, dev-only). Investigate if it shows up in real use.
+3. **Manual (Phase 20):** delete orphan `E2E Recipe …` rows from production via Prisma Studio.
 
 **Dropped as not worth it:** OG image generation (app is private); Lighthouse audit.

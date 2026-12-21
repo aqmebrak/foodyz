@@ -119,6 +119,14 @@ foodyz/
 
 ---
 
+## Planning & Feature Tracking
+
+- New features/non-trivial work use the Superpowers workflow: brainstorm → **spec** `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md` → **plan** `docs/superpowers/plans/YYYY-MM-DD-<topic>.md` (checkbox tasks) → implement on `feat/…`/`fix/…` branch → PR.
+- `Plan.md` = history of finished phases + small open-items list only. On merge, add a one-line row there linking the spec/plan. Don't write new plans in it or in `docs/plans/` (legacy).
+- `.superpowers/` is scratch for subagent runs (gitignored inside).
+
+---
+
 ## Development Commands
 
 ```bash
