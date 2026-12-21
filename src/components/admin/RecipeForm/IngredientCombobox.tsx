@@ -84,7 +84,7 @@ export const IngredientCombobox = forwardRef<
   },
   ref,
 ) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(!!autoOpen);
   const [query, setQuery] = useState("");
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState("");
@@ -118,11 +118,10 @@ export const IngredientCombobox = forwardRef<
     };
   }, [open, isMobile]);
 
+  // A freshly appended row mounts with autoOpen already true (initial `open`
+  // state); just tell the parent it has been consumed.
   useEffect(() => {
-    if (autoOpen) {
-      setOpen(true);
-      onOpen?.();
-    }
+    if (autoOpen) onOpen?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoOpen]);
 
