@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { db } from "@/lib/db";
-import { type IngredientFormValues,ingredientSchema } from "@/lib/validations/category";
+import { type IngredientFormValues,ingredientSchema } from "@/lib/validations/lookups";
 
 export async function getIngredients() {
   return db.ingredient.findMany({

@@ -71,14 +71,6 @@ function getDifficulty(prep: number, cook: number): Difficulty {
   return Difficulty.HARD;
 }
 
-function getCategorySlug(index: number): string {
-  if (index < 17) return "salees";
-  if (index < 48) return "sucrees";
-  if (index < 53) return "cocktails";
-  if (index < 57) return "produits-entretien";
-  return "cosmetiques";
-}
-
 // ---------------------------------------------------------------------------
 // Ingredient normalization
 // ---------------------------------------------------------------------------
@@ -367,29 +359,6 @@ async function main() {
   console.log("  \u2713 Units");
 
   // -------------------------------------------------------------------------
-  // Categories
-  // -------------------------------------------------------------------------
-  const categoryDefs = [
-    { name: "Desserts", slug: "desserts", description: "G\u00e2teaux, tartes et douceurs sucr\u00e9es." },
-    { name: "Salades", slug: "salades", description: "Salades fra\u00eeches et nutritives." },
-    { name: "Plats", slug: "plats", description: "Plats principaux chauds et r\u00e9confortants." },
-    { name: "Sucr\u00e9es", slug: "sucrees", description: "Recettes sucr\u00e9es et p\u00e2tisseries." },
-    { name: "Sal\u00e9es", slug: "salees", description: "Recettes sal\u00e9es et plats principaux." },
-    { name: "Cocktails", slug: "cocktails", description: "Cocktails et boissons." },
-    { name: "Produits d\u2019entretien", slug: "produits-entretien", description: "Recettes de produits m\u00e9nagers naturels." },
-    { name: "Cosm\u00e9tiques", slug: "cosmetiques", description: "Recettes cosm\u00e9tiques naturelles." },
-  ];
-
-  const categories = await Promise.all(
-    categoryDefs.map((c) =>
-      db.category.upsert({ where: { slug: c.slug }, update: {}, create: c })
-    )
-  );
-  const categoryMap = Object.fromEntries(categories.map((c) => [c.slug, c]));
-  console.log("  \u2713 Categories");
-  console.log("  \u2713 ", categoryMap);
-
-  // -------------------------------------------------------------------------
   // Ingredients
   // -------------------------------------------------------------------------
   const ingredientNames = [
@@ -471,7 +440,7 @@ async function main() {
       tagDefs.map(async (t) => [t.slug, await db.tag.upsert({ where: { slug: t.slug }, update: {}, create: t })])
     )
   );
-  // Same buckets as getCategorySlug(), expressed as tags (recipes are organised by tags, not categories).
+  // Tag each recipe by its position in the scraped list.
   const tagForIndex = (i: number) =>
     i < 17 ? extraTags["sale"] : i < 48 ? extraTags["sucre-tag"] : i < 53 ? extraTags["cocktail"] : extraTags["maison"];
   console.log("  \u2713 Tags");

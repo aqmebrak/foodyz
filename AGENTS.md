@@ -14,7 +14,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Project Overview
 
-Foodyz is a personal recipe manager. The entire app sits behind login (Auth.js) — there is no anonymous public browsing. One route group, `(admin)`, provides the app shell (not access control): desktop left sidebar (everyday items on top, data-management items in a collapsible "Admin" submenu at the bottom) + mobile bottom tab bar (Recipes, Flans, New, More sheet). It hosts the recipe detail page (`/recipes/[slug]`), CRUD screens for recipes, categories, ingredients, units, and flans, plus the personal `/flan` tasting-map page
+Foodyz is a personal recipe manager. The entire app sits behind login (Auth.js) — there is no anonymous public browsing. One route group, `(admin)`, provides the app shell (not access control): desktop left sidebar (everyday items on top, data-management items in a collapsible "Admin" submenu at the bottom) + mobile bottom tab bar (Recipes, Flans, New, More sheet). It hosts the recipe detail page (`/recipes/[slug]`), CRUD screens for recipes, tags, ingredients, units, and flans, plus the personal `/flan` tasting-map page
 
 Also includes `/flan`, a personal flan (custard tart) tasting map around Lyon with rated locations on a Leaflet map.
 
@@ -56,7 +56,7 @@ foodyz/
 │   └── migrations/              # never edit manually
 ├── e2e/                         # Playwright specs (auth.setup.ts writes e2e/.auth/user.json)
 ├── public/
-│   └── images/                  # recipe and category images stored in repo
+│   └── images/                  # recipe images stored in repo
 └── src/
     ├── proxy.ts                  # Next.js 16 proxy — requires auth except /login, /api/auth/*, manifest/icons
     ├── app/
@@ -78,7 +78,7 @@ foodyz/
     │       │   └── [slug]/
     │       │       ├── page.tsx      # recipe detail (+ cook mode)
     │       │       └── edit/page.tsx # dedicated edit route
-    │       ├── categories/, ingredients/, units/   # CRUD pages
+    │       ├── tags/, ingredients/, units/         # CRUD pages
     │       ├── flans/page.tsx    # admin CRUD for flans + pastry locations
     │       │   └── shops/page.tsx    # /flans/shops: shops + their flans (read-only) + editable name and Maps URL
     │       └── flan/page.tsx     # personal flan tasting map
@@ -87,7 +87,7 @@ foodyz/
     │   ├── layout/               # BottomTabBar, MoreSheet, nav-items.ts (shared nav config)
     │   ├── recipes/              # RecipeClientContent, CookMode, TimerViews, BackButton,
     │   │                         # IngredientChecklist, ServingsStepper
-    │   ├── admin/                # AdminSidebar, FlansClient, ShopsClient, CategoriesClient, IngredientsClient,
+    │   ├── admin/                # AdminSidebar, FlansClient, ShopsClient, TagsClient, IngredientsClient,
     │   │                         # UnitsClient, ConfirmDialog
     │   │   ├── AdminRecipesClient/   # list, filters, RecentRecipes, RecipeViewDrawer (desktop)
     │   │   └── RecipeForm/       # sections, SaveBar, PasteIngredientsSheet, IngredientCombobox, DraftBanner...
@@ -107,9 +107,10 @@ foodyz/
     │   ├── unsaved-guard.ts, app-icon.tsx
     │   └── validations/
     │       ├── recipe.ts
-    │       └── category.ts        # also exports ingredientSchema and unitSchema — name undersells it
+    │       └── lookups.ts         # ingredientSchema, unitSchema
+    │       # (tag.ts: tagSchema)
     ├── actions/                  # Server Actions (all mutations live here)
-    │   ├── recipe.ts, category.ts, ingredient.ts, unit.ts, auth.ts
+    │   ├── recipe.ts, tag.ts, ingredient.ts, unit.ts, auth.ts
     │   └── flan.ts               # Flan + PastryLocation CRUD, photo upload via Vercel Blob
     ├── hooks/                    # use-debounce, use-cook-timers, use-form-draft, use-recent-recipes,
     │                             # use-recipe-progress, use-wake-lock
@@ -152,8 +153,7 @@ pnpm test:watch   # run unit tests with vitest in watch mode
 
 ### Models & Relationships
 
-- **`Recipe`** → has many `RecipeIngredient`, `RecipeTag`, `RecipeImage` (organized by tags, not categories)
-- **`Category`** → standalone entity with its own CRUD at `/categories`; not linked to `Recipe` (relation removed in migration `20260309000000_remove_category_from_recipe`)
+- **`Recipe`** → has many `RecipeIngredient`, `RecipeTag`, `RecipeImage` (organized by tags)
 - **`Ingredient`** → linked to `Recipe` via the `RecipeIngredient` junction (stores `quantity`, a direct
   `unitId` FK to `Unit`, `notes`, `order`).
 - **`Unit`** → standard units for ingredient quantities. There's also an `IngredientUnit` junction model
@@ -161,7 +161,7 @@ pnpm test:watch   # run unit tests with vitest in watch mode
   but it's dead schema, not referenced anywhere in `src/`. The actual servings-scaling feature
   (`RecipeClientContent.tsx`'s +/- buttons) just multiplies quantities by a plain ratio, no conversion factors
   involved. Don't assume `IngredientUnit` is wired up to anything.
-- **`Tag`** → linked via `RecipeTag` junction (many-to-many)
+- **`Tag`** → linked via `RecipeTag` junction (many-to-many); CRUD at `/tags`. Match tags with `findTag()` (`lib/tags.ts`): stored slugs don't always equal `slugify(name)`
 - **`User`** with `Role` enum (`USER` / `ADMIN`) for Auth.js
 - **`PastryLocation`** → pastry shop with `name` + `mapsUrl` (full Google Maps URL); has many `Flan`
 - **`Flan`** → belongs to `PastryLocation`; has `name`, `rating`, `tried`, `triedAt`, `photoUrl` (Vercel Blob), `comment`
@@ -182,7 +182,7 @@ pnpm test:watch   # run unit tests with vitest in watch mode
 - **All DB access through `lib/db.ts`.** Never import `PrismaClient` directly in components or pages.
 - **Server Actions for all mutations.** Put them in `src/actions/`. Never use Route Handlers for internal CRUD.
 - **Validate with Zod first.** Every Server Action must validate its inputs with a Zod schema before calling Prisma.
-- **Revalidate after mutations.** Call `revalidatePath()` or `revalidateTag()` after every create/update/delete — and make sure the path matches an actual route (there is no `/admin` prefix on any route; a past regression had `category`/`ingredient`/`unit` actions revalidating stale `/admin/*` paths that revalidated nothing).
+- **Revalidate after mutations.** Call `revalidatePath()` or `revalidateTag()` after every create/update/delete — and make sure the path matches an actual route (there is no `/admin` prefix on any route; a past regression had `ingredient`/`unit` actions (and the since-removed category ones) revalidating stale `/admin/*` paths that revalidated nothing).
 - **Form state with hooks.** Use `useFormState` + `useFormStatus` for loading and error states in Client Components.
 - **Auth at the proxy level.** `src/proxy.ts` (Next.js 16 rename of `middleware.ts`) requires a session on every route except `/login` and `/api/auth/*` — the whole app is private, not just `/admin`. Auth config is split: `auth.config.ts` (Edge-safe, no DB) used by proxy; `auth.ts` (Node.js, Credentials + Prisma) used by server components. Never put auth checks inside individual pages — the one exception is `(admin)/recipes/[slug]/page.tsx`, which calls `auth()` itself to conditionally show an "Edit recipe" link to `ADMIN`-role sessions (this makes that route fully dynamic — no more static generation for recipe slugs, a deliberate trade-off).
 - **Leaflet maps in client components only.** Use `next/dynamic(..., { ssr: false })` inside a `"use client"` file — not in Server Components.

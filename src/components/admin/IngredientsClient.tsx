@@ -28,7 +28,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { slugify } from "@/lib/utils";
-import { type IngredientFormValues, ingredientSchema } from "@/lib/validations/category";
+import { type IngredientFormValues, ingredientSchema } from "@/lib/validations/lookups";
 
 interface RecipeRef {
   id: string;

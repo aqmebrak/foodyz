@@ -15,11 +15,11 @@ This file only keeps the history table and the small open-items list below.
 | Phase | Summary |
 |---|---|
 | 1 Scaffolding | Next.js 16 App Router, TS strict, Tailwind v4, shadcn/ui, Zod. |
-| 2 Database | Prisma 6 + Postgres. Models: Recipe, Ingredient, Unit, Tag (+ junctions), RecipeImage, Category (standalone), User, PastryLocation, Flan. |
+| 2 Database | Prisma 6 + Postgres. Models: Recipe, Ingredient, Unit, Tag (+ junctions), RecipeImage, User, PastryLocation, Flan. |
 | 3 Auth | Auth.js v5, split Edge/Node config, `src/proxy.ts` protects **every** route except `/login` and `/api/auth/*`, login rate limit (10 / 15 min / IP, in-memory). |
 | 4 App shell | `(admin)` route group = shell only (sidebar md+, bottom tab bar on mobile). No `/admin` URL prefix. |
 | 5–6 Recipes | Browse list, detail page `/recipes/[slug]` (+ cook mode), CRUD via Server Actions, dedicated `/recipes/[slug]/edit` route, Blob image upload, client-side image compression. |
-| 7 Lookups | Categories, ingredients, units CRUD (Category is not linked to Recipe). |
+| 7 Lookups | Ingredients, units CRUD (categories later removed, see 27). |
 | 8 UX polish | `loading` / `error` / `not-found` states, empty states. |
 | 9 Deployment | Vercel (not verifiable from the repo). |
 | 10 Hardening | `robots.ts` disallows all; `sitemap.ts` is intentionally empty (private app). |
@@ -37,6 +37,7 @@ This file only keeps the history table and the small open-items list below.
 | 24 Public flan map | Unauthenticated read-only `/lyon-flans` (noindex) fed by `lib/public-flans.ts`, `FlanPageClient readOnly`; proxy exempts only that exact path. Spec/plan: `docs/superpowers/{specs,plans}/2026-11-15-public-flan-map*`. PR #18. |
 | 25 PWA | Richer manifest, hand-written `public/sw.js` (shell precache + network-first cache of recent recipes / `/flan`), `offline.html`, install prompt in `MoreSheet`, caches cleared on sign-out. Spec/plan: `docs/superpowers/{specs,plans}/2026-11-15-pwa*`. PR #19. |
 | 26 Cleanup | Fixed the `IngredientCombobox` set-state-in-effect lint error (autoOpen now seeds initial state); recipe delete from the list shows a toast; tags on the recipe detail page link to `/recipes?tag=…`. |
+| 27 Tags | `/tags` CRUD replaces the unused `/categories`; `Category` dropped (names copied into tags, so prod needs `prisma migrate deploy` after the code). Recipe save matches tags by name or slug. Spec/plan: `docs/superpowers/{specs,plans}/2026-12-21-tags-crud*`. |
 
 **Manual follow-up for Phase 20:** open Prisma Studio against production and delete orphan `E2E Recipe …` rows left by past e2e runs.
 
