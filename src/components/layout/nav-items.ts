@@ -18,7 +18,7 @@ export const publicNav: NavItem[] = [
 
 /** Data management: desktop "Admin" submenu, mobile "More" sheet. */
 export const adminNav: NavItem[] = [
-  { href: "/categories", label: "Categories", icon: Tag },
+  { href: "/tags", label: "Tags", icon: Tag },
   { href: "/ingredients", label: "Ingredients", icon: Package },
   { href: "/units", label: "Units", icon: Scale },
   { href: "/flans", label: "Manage flans", icon: Cake, exact: true },

@@ -13,7 +13,7 @@ test.describe("Desktop sidebar", () => {
     for (const name of ["Recipes", "New recipe", "Flan map"]) {
       await expect(main.getByRole("link", { name })).toBeVisible();
     }
-    for (const name of ["Categories", "Ingredients", "Units", "Manage flans", "Flan shops"]) {
+    for (const name of ["Tags", "Ingredients", "Units", "Manage flans", "Flan shops"]) {
       await expect(main.getByRole("link", { name })).toHaveCount(0);
     }
 
@@ -24,7 +24,7 @@ test.describe("Desktop sidebar", () => {
     await admin.click();
     await expect(admin).toHaveAttribute("aria-expanded", "true");
     const adminNav = page.getByRole("navigation", { name: "Admin" });
-    for (const name of ["Categories", "Ingredients", "Units", "Manage flans", "Flan shops"]) {
+    for (const name of ["Tags", "Ingredients", "Units", "Manage flans", "Flan shops"]) {
       await expect(adminNav.getByRole("link", { name })).toBeVisible();
     }
   });
