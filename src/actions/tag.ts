@@ -3,8 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { db } from "@/lib/db";
-import { findTag } from "@/lib/tags";
-import { slugify } from "@/lib/utils";
+import { findTag, freeTagSlug } from "@/lib/tags";
 import { type TagFormValues, tagSchema } from "@/lib/validations/tag";
 
 const DUPLICATE = "A tag with this name already exists.";
@@ -28,7 +27,7 @@ export async function createTag(data: TagFormValues) {
 
   try {
     if (await findTag(name)) return { error: DUPLICATE };
-    await db.tag.create({ data: { name, slug: slugify(name) } });
+    await db.tag.create({ data: { name, slug: await freeTagSlug(name) } });
   } catch (e) {
     console.error(e);
     return { error: "Failed to create tag." };
@@ -44,7 +43,7 @@ export async function updateTag(id: string, data: TagFormValues) {
 
   try {
     if (await findTag(name, id)) return { error: DUPLICATE };
-    await db.tag.update({ where: { id }, data: { name, slug: slugify(name) } });
+    await db.tag.update({ where: { id }, data: { name, slug: await freeTagSlug(name, id) } });
   } catch (e) {
     console.error(e);
     return { error: "Failed to update tag." };

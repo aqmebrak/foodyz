@@ -20,7 +20,8 @@ Categories page is a leftover: no link to recipes since `20260309000000_remove_c
 - Rename recomputes slug with `slugify()`; duplicate name/slug refused with a form error.
 - Delete: confirm dialog shows usage count; removes `RecipeTag` rows then the tag, in one transaction.
 - Listing filter unchanged (only tags used by recipes).
-- Migration: copy `Category` (name, slug) into `Tag` (`ON CONFLICT DO NOTHING`), then drop `Category`. Descriptions/images lost.
+- Migration: copy `Category` (name, slug) into `Tag`, then drop `Category`. A name is skipped only if a tag already has it; if only the slug collides it gets a suffixed slug. Descriptions/images lost.
+- Tag matching: exact name, else case/accent-insensitive name; a link per tag once.
 
 ## Constraints
 - Deploys don't run migrations: owner deploys code first, then `prisma migrate deploy` on prod.

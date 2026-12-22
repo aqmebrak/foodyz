@@ -40,6 +40,25 @@ describe("createTag", () => {
   });
 });
 
+describe("slug held by a differently named tag", () => {
+  beforeEach(() => {
+    vi.mocked(db.tag.findMany).mockResolvedValue([
+      { id: "g", name: "Gâteaux", slug: "dessert" },
+      { id: "h", name: "Autre", slug: "dessert-2" },
+    ]);
+  });
+
+  it("creates the tag with the next free slug", async () => {
+    expect(await createTag({ name: "Dessert" })).toBeUndefined();
+    expect(db.tag.create).toHaveBeenCalledWith({ data: { name: "Dessert", slug: "dessert-3" } });
+  });
+
+  it("renames with the next free slug", async () => {
+    expect(await updateTag("x", { name: "Dessert" })).toBeUndefined();
+    expect(db.tag.update).toHaveBeenCalledWith({ where: { id: "x" }, data: { name: "Dessert", slug: "dessert-3" } });
+  });
+});
+
 describe("updateTag", () => {
   it("renames and recomputes the slug, ignoring the tag itself", async () => {
     expect(await updateTag("s", { name: "Sucrée" })).toBeUndefined();

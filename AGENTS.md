@@ -161,7 +161,7 @@ pnpm test:watch   # run unit tests with vitest in watch mode
   but it's dead schema, not referenced anywhere in `src/`. The actual servings-scaling feature
   (`RecipeClientContent.tsx`'s +/- buttons) just multiplies quantities by a plain ratio, no conversion factors
   involved. Don't assume `IngredientUnit` is wired up to anything.
-- **`Tag`** → linked via `RecipeTag` junction (many-to-many); CRUD at `/tags`. Match tags with `findTag()` (`lib/tags.ts`): stored slugs don't always equal `slugify(name)`
+- **`Tag`** → linked via `RecipeTag` junction (many-to-many); CRUD at `/tags`. Match tags by name with `findTag()` (`lib/tags.ts`): stored slugs don't always equal `slugify(name)`; new slugs via `freeTagSlug()`
 - **`User`** with `Role` enum (`USER` / `ADMIN`) for Auth.js
 - **`PastryLocation`** → pastry shop with `name` + `mapsUrl` (full Google Maps URL); has many `Flan`
 - **`Flan`** → belongs to `PastryLocation`; has `name`, `rating`, `tried`, `triedAt`, `photoUrl` (Vercel Blob), `comment`
