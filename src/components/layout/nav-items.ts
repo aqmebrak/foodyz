@@ -12,7 +12,6 @@ export interface NavItem {
 /** Everyday screens: shown directly in the desktop sidebar. */
 export const publicNav: NavItem[] = [
   { href: "/recipes", label: "Recipes", icon: BookOpen },
-  { href: "/recipes/new", label: "New recipe", icon: Plus, exact: true },
   { href: "/flan", label: "Flan map", icon: MapPin, exact: true },
 ];
 
