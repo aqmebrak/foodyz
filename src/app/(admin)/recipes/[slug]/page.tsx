@@ -81,12 +81,13 @@ export default async function RecipePage({
             {difficultyLabels[recipe.difficulty]}
           </span>
           {recipe.tags.map(({ tag }) => (
-            <span
+            <Link
               key={tag.slug}
-              className="rounded-full bg-steam px-2.5 py-1 text-xs font-medium text-ink/70"
+              href={`/recipes?tag=${encodeURIComponent(tag.name)}`}
+              className="rounded-full bg-steam px-2.5 py-1 text-xs font-medium text-ink/70 hover:bg-basil/15 hover:text-basil"
             >
               {tag.name}
-            </span>
+            </Link>
           ))}
         </div>
 

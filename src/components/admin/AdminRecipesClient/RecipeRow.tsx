@@ -3,6 +3,7 @@
 import { Trash2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { toast } from "sonner";
 
 import { deleteRecipe } from "@/actions/recipe";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
@@ -78,7 +79,11 @@ export function RecipeRow({ recipe, selected, onOpenDrawer }: RecipeRowProps) {
         <ConfirmDialog
           title="Delete recipe?"
           description={`"${recipe.title}" will be permanently deleted.`}
-          action={deleteRecipe.bind(null, recipe.id)}
+          action={async () => {
+            const result = await deleteRecipe(recipe.id);
+            if (result?.error) toast.error(result.error);
+            else toast.success("Recipe deleted");
+          }}
           trigger={
             <button
               type="button"
