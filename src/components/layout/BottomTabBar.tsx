@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Cake, Plus } from "lucide-react";
+import { BookOpen, Cake, Plus, Refrigerator } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -15,6 +15,7 @@ export function BottomTabBar() {
   const recipesActive =
     pathname !== "/recipes/new" &&
     (pathname === "/recipes" || pathname.startsWith("/recipes/"));
+  const inventoryActive = pathname === "/inventory" || pathname.startsWith("/inventory/");
   const flansActive = pathname === "/flan";
 
   return (
@@ -31,12 +32,12 @@ export function BottomTabBar() {
         Recipes
       </Link>
       <Link
-        href="/flan"
-        aria-current={flansActive ? "page" : undefined}
-        className={cn(itemClass, flansActive ? "text-basil" : "text-ink/60")}
+        href="/inventory"
+        aria-current={inventoryActive ? "page" : undefined}
+        className={cn(itemClass, inventoryActive ? "text-basil" : "text-ink/60")}
       >
-        <Cake className="size-6" />
-        Flans
+        <Refrigerator className="size-6" />
+        Inventory
       </Link>
       <Link
         href="/recipes/new"
@@ -47,6 +48,14 @@ export function BottomTabBar() {
         <span className="flex size-11 items-center justify-center rounded-full bg-basil text-on-basil shadow-md">
           <Plus className="size-6" />
         </span>
+      </Link>
+      <Link
+        href="/flan"
+        aria-current={flansActive ? "page" : undefined}
+        className={cn(itemClass, flansActive ? "text-basil" : "text-ink/60")}
+      >
+        <Cake className="size-6" />
+        Flans
       </Link>
       <MoreSheet itemClass={itemClass} />
     </nav>

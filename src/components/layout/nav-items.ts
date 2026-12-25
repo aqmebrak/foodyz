@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { BookOpen, Cake, MapPin, Package, Plus, Scale, Store, Tag } from "lucide-react";
+import { BookOpen, Cake, MapPin, Package, Plus, Refrigerator, Scale, Store, Tag } from "lucide-react";
 
 export interface NavItem {
   href: string;
@@ -12,6 +12,7 @@ export interface NavItem {
 /** Everyday screens: shown directly in the desktop sidebar. */
 export const publicNav: NavItem[] = [
   { href: "/recipes", label: "Recipes", icon: BookOpen },
+  { href: "/inventory", label: "Inventory", icon: Refrigerator },
   { href: "/recipes/new", label: "New recipe", icon: Plus, exact: true },
   { href: "/flan", label: "Flan map", icon: MapPin, exact: true },
 ];

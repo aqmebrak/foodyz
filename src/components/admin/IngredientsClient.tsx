@@ -5,9 +5,10 @@ import Link from "next/link";
 import { Fragment, useState, useTransition } from "react";
 import type { Resolver } from "react-hook-form";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 
-import { createIngredient, deleteIngredient, updateIngredient } from "@/actions/ingredient";
+import { createIngredient, deleteIngredient, setAlwaysHave, updateIngredient } from "@/actions/ingredient";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,6 +20,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import {
   Table,
   TableBody,
@@ -40,11 +42,30 @@ interface Ingredient {
   id: string;
   name: string;
   slug: string;
+  alwaysHave: boolean;
   recipes: { recipe: RecipeRef }[];
 }
 
 interface IngredientsClientProps {
   ingredients: Ingredient[];
+}
+
+/** Water, salt...: never counts as missing when matching recipes with the inventory. */
+function AlwaysHaveSwitch({ ingredient }: { ingredient: Ingredient }) {
+  const [isPending, startTransition] = useTransition();
+  return (
+    <Switch
+      checked={ingredient.alwaysHave}
+      disabled={isPending}
+      aria-label={`Always have ${ingredient.name}`}
+      onCheckedChange={(checked) =>
+        startTransition(async () => {
+          const result = await setAlwaysHave(ingredient.id, checked);
+          if (result?.error) toast.error(result.error);
+        })
+      }
+    />
+  );
 }
 
 function IngredientForm({
@@ -191,6 +212,7 @@ export function IngredientsClient({ ingredients }: IngredientsClientProps) {
               <TableRow className="bg-gray-50">
                 <TableHead>Name</TableHead>
                 <TableHead className="hidden sm:table-cell">Slug</TableHead>
+                <TableHead className="text-center w-24">Always have</TableHead>
                 <TableHead className="text-center w-24">Used in</TableHead>
                 <TableHead className="w-24 text-right">Actions</TableHead>
               </TableRow>
@@ -202,6 +224,9 @@ export function IngredientsClient({ ingredients }: IngredientsClientProps) {
                     <TableCell className="font-medium">{ingredient.name}</TableCell>
                     <TableCell className="hidden sm:table-cell text-gray-500 text-sm font-mono">
                       {ingredient.slug}
+                    </TableCell>
+                    <TableCell className="text-center">
+                      <AlwaysHaveSwitch ingredient={ingredient} />
                     </TableCell>
                     <TableCell className="text-center">
                       {ingredient.recipes.length > 0 ? (
@@ -260,7 +285,7 @@ export function IngredientsClient({ ingredients }: IngredientsClientProps) {
                   {/* Recipe usage list */}
                   {expandedId === ingredient.id && ingredient.recipes.length > 0 && (
                     <TableRow>
-                      <TableCell colSpan={4} className="bg-emerald-50/50 py-2 px-4">
+                      <TableCell colSpan={5} className="bg-emerald-50/50 py-2 px-4">
                         <p className="text-xs font-medium text-gray-500 mb-1.5">Used in:</p>
                         <ul className="flex flex-col gap-1">
                           {ingredient.recipes.map(({ recipe }) => (
@@ -281,7 +306,7 @@ export function IngredientsClient({ ingredients }: IngredientsClientProps) {
                   {/* Edit form */}
                   {editingId === ingredient.id && (
                     <TableRow key={`${ingredient.id}-edit`}>
-                      <TableCell colSpan={4} className="bg-gray-50 p-4">
+                      <TableCell colSpan={5} className="bg-gray-50 p-4">
                         <IngredientForm
                           defaultValues={{
                             name: ingredient.name,

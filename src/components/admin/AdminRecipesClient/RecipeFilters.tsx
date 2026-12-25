@@ -1,6 +1,6 @@
 "use client";
 
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { Refrigerator, Search, SlidersHorizontal, X } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -55,12 +55,14 @@ function Chip({ active, onClick, children, className }: ChipProps) {
 interface RecipeFiltersProps {
   filters: RecipeFilterState;
   tags: string[];
+  /** Offer "With what we have": pointless while the inventory is empty. */
+  showHome: boolean;
   resultCount: number;
   onChange: (patch: Partial<RecipeFilterState>) => void;
   onClear: () => void;
 }
 
-export function RecipeFilters({ filters, tags, resultCount, onChange, onClear }: RecipeFiltersProps) {
+export function RecipeFilters({ filters, tags, showHome, resultCount, onChange, onClear }: RecipeFiltersProps) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const active = countActiveFilters(filters);
 
@@ -95,6 +97,12 @@ export function RecipeFilters({ filters, tags, resultCount, onChange, onClear }:
       </div>
 
       <div className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:px-0">
+        {showHome && (
+          <Chip active={filters.home} onClick={() => onChange({ home: !filters.home })}>
+            <Refrigerator className="mr-1.5 size-4" />
+            With what we have
+          </Chip>
+        )}
         <Chip active={!filters.tag} onClick={() => onChange({ tag: "" })}>
           All
         </Chip>

@@ -14,7 +14,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Project Overview
 
-Foodyz is a personal recipe manager. The entire app sits behind login (Auth.js) — there is no anonymous public browsing. One route group, `(admin)`, provides the app shell (not access control): desktop left sidebar (everyday items on top, data-management items in a collapsible "Admin" submenu at the bottom) + mobile bottom tab bar (Recipes, Flans, New, More sheet). It hosts the recipe detail page (`/recipes/[slug]`), CRUD screens for recipes, categories, ingredients, units, and flans, plus the personal `/flan` tasting-map page
+Foodyz is a personal recipe manager. The entire app sits behind login (Auth.js) — there is no anonymous public browsing. One route group, `(admin)`, provides the app shell (not access control): desktop left sidebar (everyday items on top, data-management items in a collapsible "Admin" submenu at the bottom) + mobile bottom tab bar (Recipes, Inventory, New, Flans, More sheet). It hosts the recipe detail page (`/recipes/[slug]`), CRUD screens for recipes, categories, ingredients, units, and flans, plus the personal `/flan` tasting-map page
 
 Also includes `/flan`, a personal flan (custard tart) tasting map around Lyon with rated locations on a Leaflet map.
 
@@ -81,6 +81,7 @@ foodyz/
     │       ├── categories/, ingredients/, units/   # CRUD pages
     │       ├── flans/page.tsx    # admin CRUD for flans + pastry locations
     │       │   └── shops/page.tsx    # /flans/shops: shops + their flans (read-only) + editable name and Maps URL
+    │       ├── inventory/        # food at home; add/ (scan or type), import/ (Carrefour Drive invoice PDF)
     │       └── flan/page.tsx     # personal flan tasting map
     ├── components/
     │   ├── ui/                   # shadcn/ui primitives — do not edit directly
@@ -104,12 +105,17 @@ foodyz/
     │   ├── parse-ingredients.ts  # pasted ingredient lines -> rows
     │   ├── recipe-filters.ts, flan-filters.ts   # pure filter/sort helpers
     │   ├── recipe-progress.ts, form-draft.ts    # pure (de)serialisers for localStorage state
+    │   ├── inventory.ts, inventory-server.ts   # stock reads / helpers shared by the inventory actions
+    │   ├── recipe-availability.ts, units.ts, expiry.ts, barcode.ts, ingredient-match.ts   # pure
+    │   ├── carrefour-invoice.ts (pure), pdf-text.ts, open-food-facts.ts, scan-barcode.ts (browser)
     │   ├── unsaved-guard.ts, app-icon.tsx
     │   └── validations/
     │       ├── recipe.ts
     │       └── category.ts        # also exports ingredientSchema and unitSchema — name undersells it
     ├── actions/                  # Server Actions (all mutations live here)
     │   ├── recipe.ts, category.ts, ingredient.ts, unit.ts, auth.ts
+    │   ├── inventory.ts          # barcode lookup, stock changes, cookRecipe/undoCook
+    │   ├── delivery.ts           # Carrefour Drive invoice import
     │   └── flan.ts               # Flan + PastryLocation CRUD, photo upload via Vercel Blob
     ├── hooks/                    # use-debounce, use-cook-timers, use-form-draft, use-recent-recipes,
     │                             # use-recipe-progress, use-wake-lock
@@ -166,6 +172,12 @@ pnpm test:watch   # run unit tests with vitest in watch mode
 - **`PastryLocation`** → pastry shop with `name` + `mapsUrl` (full Google Maps URL); has many `Flan`
 - **`Flan`** → belongs to `PastryLocation`; has `name`, `rating`, `tried`, `triedAt`, `photoUrl` (Vercel Blob), `comment`
 
+- **`Product`** → what is bought (barcode, pack size, nutrition per 100 g); points to at most one `Ingredient`
+- **`StockItem`** → one physical pack (location, expiry, `remaining`); **`StockMovement`** logs every change;
+  **`Delivery`** = an imported invoice; **`CookEvent`** = a cooked recipe. `Product.packSize = null` means unknown:
+  amounts are then a share of one pack, and `setPackSize()` converts them when the size becomes known.
+- `Ingredient.alwaysHave` → staples left out of recipe matching
+
 ### Key Fields
 
 - `slug` — unique, URL-safe, always computed via `slugify()` in `lib/utils.ts`
@@ -188,6 +200,8 @@ pnpm test:watch   # run unit tests with vitest in watch mode
 - **Leaflet maps in client components only.** Use `next/dynamic(..., { ssr: false })` inside a `"use client"` file — not in Server Components.
 - **Proxy matcher exemptions.** Besides `/login` and `/api/auth/*`, the matcher skips `manifest.webmanifest`, `icon.svg`, `apple-icon`, `pwa-icon` so the PWA manifest/icons load without a session, `sw.js` and `offline.html` (exact paths — the service worker script and its offline fallback must load without a session), and `lyon-flans` (exact path) — the one deliberately public page: a read-only, noindex flan map in `(public)/lyon-flans`, fed by `lib/public-flans.ts` (explicit `select`, not a server action) and `FlanPageClient readOnly`. Keep it that way: never import actions into it.
 - **PWA.** `public/sw.js` (hand-written, production only, registered by `SwRegister` via `lib/sw-client.ts`) precaches the shell + icons and caches only GET `/recipes`, `/recipes/<slug>` (not `new`/`edit`) and `/flan` navigations (network-first, `ok && !redirected` only, max 30); `public/offline.html` is the fallback. Sign-out calls `clearOfflineCaches()` first. Never cache `/api/*`, `/login`, RSC or mutations. Bump `VERSION` in `sw.js` when changing cache logic. Install UX: `hooks/use-install-prompt.ts` + `lib/install-prompt.ts`, surfaced in `MoreSheet`.
+- **Inventory actions check the session.** Every action in `inventory.ts` / `delivery.ts` calls `auth()`, and stock and movement are written in one transaction. "Today" is Europe/Paris (`todayInParis()`). Never commit a real invoice: use the invented fixture in `src/__tests__/fixtures/`.
+- **Open Food Facts** goes through `lib/open-food-facts.ts` only; e2e uses `e2e/off-stub.mjs` via `OFF_BASE_URL`.
 - **Toasts via redirect flags.** Server actions redirect with `?saved=1` / `?created=1` (recipe update/create); delete redirects to `/recipes?deleted=1`. `components/shared/FlagToast` shows the toast and strips the flag.
 - **localStorage keys:** `foodyz:recent-recipes`, `recipe-progress-<slug>`, `recipe-steps-<slug>` (legacy, migrated into progress on first write), `recipe-draft-new` (new-recipe form autosave). Always wrap access in try/catch.
 - **Single light theme — no dark mode.** Don't add `dark:` utilities or `prefers-color-scheme: dark` blocks; `globals.css` redefines `dark:` to a never-set `.dark` class so library dark styles stay inert.
@@ -242,6 +256,7 @@ AUTH_URL=          # Full base URL — http://localhost:3000 locally
 ADMIN_EMAIL=       # Seeded admin account email
 ADMIN_PASSWORD=    # Seeded admin account password
 BLOB_READ_WRITE_TOKEN=  # Vercel Blob token for photo uploads
+OFF_CONTACT_EMAIL=  # Optional: contact sent to Open Food Facts in the User-Agent
 ```
 
 ---

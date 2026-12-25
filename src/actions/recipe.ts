@@ -44,7 +44,14 @@ export async function getAllRecipesAdmin() {
       servings: true,
       featuredImage: true,
       tags: { select: { tag: { select: { name: true, slug: true } } } },
-      ingredients: { select: { ingredient: { select: { name: true } } } },
+      ingredients: {
+        select: {
+          ingredientId: true,
+          quantity: true,
+          ingredient: { select: { name: true, alwaysHave: true } },
+          unit: { select: { name: true, abbreviation: true } },
+        },
+      },
     },
     orderBy: { createdAt: "desc" },
   });

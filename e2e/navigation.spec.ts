@@ -10,7 +10,7 @@ test.describe("Desktop sidebar", () => {
   test("shows everyday items directly and keeps admin items in a collapsed submenu", async ({ page }) => {
     await page.goto("/recipes");
     const main = page.getByRole("navigation", { name: "Main" });
-    for (const name of ["Recipes", "New recipe", "Flan map"]) {
+    for (const name of ["Recipes", "Inventory", "New recipe", "Flan map"]) {
       await expect(main.getByRole("link", { name })).toBeVisible();
     }
     for (const name of ["Categories", "Ingredients", "Units", "Manage flans", "Flan shops"]) {

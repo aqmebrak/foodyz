@@ -81,7 +81,7 @@ export function AdminRecipesClient({ recipes }: AdminRecipesClientProps) {
   }
 
   function clearFilters() {
-    setFilters({ q: "", tag: "", diff: "", time: 0, serv: "", drafts: false });
+    setFilters({ q: "", tag: "", diff: "", time: 0, serv: "", drafts: false, home: false });
   }
 
   async function openRecipe(id: string) {
@@ -145,6 +145,7 @@ export function AdminRecipesClient({ recipes }: AdminRecipesClientProps) {
 
       <RecipeFilters
         filters={filters}
+        showHome={filters.home || recipes.some((r) => r.availability)}
         tags={uniqueTags}
         resultCount={filtered.length}
         onChange={patchFilters}

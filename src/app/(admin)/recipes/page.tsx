@@ -3,11 +3,19 @@ import { Suspense } from "react";
 
 import { getAllRecipesAdmin } from "@/actions/recipe";
 import { AdminRecipesClient } from "@/components/admin/AdminRecipesClient";
+import { getUsableStock } from "@/lib/inventory";
+import { computeAvailability, groupStock } from "@/lib/recipe-availability";
 
 export const metadata: Metadata = { title: "Recipes — Admin" };
 
 export default async function AdminRecipesPage() {
-  const recipes = await getAllRecipesAdmin();
+  const [rows, packs] = await Promise.all([getAllRecipesAdmin(), getUsableStock()]);
+  const stock = groupStock(packs);
+  const recipes = rows.map((recipe) => {
+    if (packs.length === 0) return recipe;
+    const { level, missing, firstExpiry } = computeAvailability(recipe.ingredients, stock);
+    return { ...recipe, availability: { level, missing, firstExpiry } };
+  });
 
   return (
     <Suspense>
