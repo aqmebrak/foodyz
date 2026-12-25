@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { BookOpen, Cake, MapPin, Package, Plus, Scale, Store, Tag } from "lucide-react";
+import { BookOpen, Cake, MapPin, Package, Scale, Store, Tag } from "lucide-react";
 
 export interface NavItem {
   href: string;
@@ -25,7 +25,7 @@ export const adminNav: NavItem[] = [
 ];
 
 export function isNavActive(pathname: string, { href, exact }: NavItem): boolean {
-  // "/recipes" must not stay highlighted on "/recipes/new" (its own entry).
+  // "/recipes" must not stay highlighted on "/recipes/new" (a separate screen).
   if (href === "/recipes" && pathname === "/recipes/new") return false;
   return exact ? pathname === href : pathname === href || pathname.startsWith(href + "/");
 }
