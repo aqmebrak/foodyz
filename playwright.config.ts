@@ -45,11 +45,20 @@ export default defineConfig({
       dependencies: ["setup"],
     },
   ],
-  webServer: {
-    command: "pnpm dev",
-    url: "http://localhost:3000",
-    // Never reuse a dev server: it may be connected to the dev DB rather than the test DB.
-    reuseExistingServer: false,
-    timeout: 60_000,
-  },
+  webServer: [
+    {
+      // Stands in for Open Food Facts: tests must not depend on it, nor load it.
+      command: "node e2e/off-stub.mjs",
+      url: "http://localhost:4010",
+      reuseExistingServer: false,
+    },
+    {
+      command: "pnpm dev",
+      url: "http://localhost:3000",
+      env: { OFF_BASE_URL: "http://localhost:4010" },
+      // Never reuse a dev server: it may be connected to the dev DB rather than the test DB.
+      reuseExistingServer: false,
+      timeout: 60_000,
+    },
+  ],
 });

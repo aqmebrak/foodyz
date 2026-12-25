@@ -23,6 +23,30 @@ enum Difficulty {
   HARD
 }
 
+enum BaseUnit {
+  GRAM
+  MILLILITRE
+  PIECE
+}
+
+enum StorageLocation {
+  FRIDGE
+  FREEZER
+  CUPBOARD
+}
+
+enum DateKind {
+  USE_BY // DLC: do not eat after
+  BEST_BEFORE // DDM: check before eating
+}
+
+enum MovementReason {
+  ADDED
+  CONSUMED
+  DISCARDED
+  ADJUSTED
+}
+
 // ---------------------------------------------------------------------------
 // Models
 // ---------------------------------------------------------------------------
@@ -62,6 +86,7 @@ model Recipe {
   ingredients   RecipeIngredient[]
   tags          RecipeTag[]
   images        RecipeImage[]
+  cookEvents    CookEvent[]
   createdAt     DateTime           @default(now())
   updatedAt     DateTime           @updatedAt
 }
@@ -72,6 +97,9 @@ model Ingredient {
   slug      String             @unique
   recipes   RecipeIngredient[]
   units     IngredientUnit[]
+  products  Product[]
+  /// Always at home (water, salt...): never counted as missing, never tracked in stock.
+  alwaysHave Boolean           @default(false)
   createdAt DateTime           @default(now())
   updatedAt DateTime           @updatedAt
 }
@@ -163,4 +191,102 @@ model Flan {
   comment    String?
   createdAt  DateTime        @default(now())
   updatedAt  DateTime        @updatedAt
+}
+
+// ---------------------------------------------------------------------------
+// Food inventory
+// ---------------------------------------------------------------------------
+
+/// Something we buy. `Ingredient` stays the generic thing recipes ask for.
+model Product {
+  id              String          @id @default(cuid())
+  barcode         String?         @unique // EAN-13 or EAN-8; null = no barcode
+  name            String
+  brand           String?
+  imageUrl        String?
+  /// Amount in one pack, in baseUnit. Null = unknown: stock amounts are then a fraction of a pack.
+  packSize        Float?
+  baseUnit        BaseUnit        @default(PIECE)
+  defaultLocation StorageLocation @default(CUPBOARD)
+  ingredientId    String?
+  ingredient      Ingredient?     @relation(fields: [ingredientId], references: [id], onDelete: SetNull)
+
+  // Per 100 g / 100 mL. Null = unknown, never 0.
+  energyKcal   Float?
+  protein      Float?
+  carbs        Float?
+  sugars       Float?
+  lactose      Float?
+  fat          Float?
+  saturatedFat Float?
+  fibre        Float?
+  salt         Float?
+
+  fetchedAt DateTime? // last time Open Food Facts answered, even with "unknown"
+  stock     StockItem[]
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  @@index([ingredientId])
+}
+
+/// One physical pack at home.
+model StockItem {
+  id         String          @id @default(cuid())
+  productId  String
+  product    Product         @relation(fields: [productId], references: [id])
+  location   StorageLocation
+  initial    Float // in product.baseUnit
+  remaining  Float
+  expiresAt  DateTime?       @db.Date
+  dateKind   DateKind?
+  finishedAt DateTime? // set when nothing is left
+  deliveryId String?
+  delivery   Delivery?       @relation(fields: [deliveryId], references: [id], onDelete: SetNull)
+  movements  StockMovement[]
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+
+  @@index([finishedAt, expiresAt])
+  @@index([productId])
+  @@index([deliveryId])
+}
+
+/// An imported Carrefour Drive invoice. Its number is what stops a second import.
+model Delivery {
+  id            String      @id @default(cuid())
+  invoiceNumber String      @unique
+  deliveredAt   DateTime    @db.Date
+  stock         StockItem[]
+  createdAt     DateTime    @default(now())
+}
+
+/// Dated log of every change to a pack (feeds the nutrition estimate later).
+model StockMovement {
+  id          String         @id @default(cuid())
+  stockItemId String
+  stockItem   StockItem      @relation(fields: [stockItemId], references: [id], onDelete: Cascade)
+  delta       Float // negative when used
+  reason      MovementReason
+  cookEventId String?
+  cookEvent   CookEvent?     @relation(fields: [cookEventId], references: [id], onDelete: SetNull)
+  at          DateTime       @default(now())
+
+  @@index([at])
+  @@index([stockItemId])
+  @@index([cookEventId])
+}
+
+/// A recipe cooked on a date. `lines` is a snapshot: editing a recipe recreates its ingredient rows.
+model CookEvent {
+  id          String          @id @default(cuid())
+  recipeId    String?
+  recipe      Recipe?         @relation(fields: [recipeId], references: [id], onDelete: SetNull)
+  recipeTitle String
+  servings    Int
+  lines       Json
+  movements   StockMovement[]
+  cookedAt    DateTime        @default(now())
+
+  @@index([recipeId])
 }

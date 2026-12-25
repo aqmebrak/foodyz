@@ -440,6 +440,10 @@ async function main() {
     });
     ingredientMap[name] = ingredient;
   }
+  await db.ingredient.updateMany({
+    where: { name: { in: ["eau", "sel", "poivre"] } },
+    data: { alwaysHave: true },
+  });
   console.log("  \u2713 Ingredients");
 
   // -------------------------------------------------------------------------

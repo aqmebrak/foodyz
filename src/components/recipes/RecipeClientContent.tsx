@@ -6,14 +6,19 @@ import { useEffect, useMemo, useState } from "react";
 import { useCookTimers } from "@/hooks/use-cook-timers";
 import { recordRecentRecipe } from "@/hooks/use-recent-recipes";
 import { useRecipeProgress } from "@/hooks/use-recipe-progress";
+import { computeAvailability, groupStock, type StockPack } from "@/lib/recipe-availability";
 import { cn } from "@/lib/utils";
 
+import { CookedSheet } from "./CookedSheet";
 import { CookMode } from "./CookMode";
 import { type ChecklistIngredient,IngredientChecklist } from "./IngredientChecklist";
 import { ServingsStepper } from "./ServingsStepper";
 import { TimerAlarm, TimerBarChip } from "./TimerViews";
 
 interface RecipeClientContentProps {
+  recipeId: string;
+  /** Usable packs at home; empty hides the inventory hints. */
+  stock: StockPack[];
   ingredients: ChecklistIngredient[];
   steps: string[];
   originalServings: number;
@@ -27,6 +32,8 @@ function formatQty(n: number): string {
 }
 
 export function RecipeClientContent({
+  recipeId,
+  stock,
   ingredients,
   steps,
   originalServings,
@@ -36,6 +43,7 @@ export function RecipeClientContent({
   const [currentServings, setCurrentServings] = useState(originalServings);
   const [panel, setPanel] = useState<Panel>("ingredients");
   const [cookModeOpen, setCookModeOpen] = useState(false);
+  const [cookedOpen, setCookedOpen] = useState(false);
   const progress = useRecipeProgress(recipeSlug, steps.length, ingredientIds);
   const timers = useCookTimers();
 
@@ -49,6 +57,16 @@ export function RecipeClientContent({
     ...ing,
     quantity: ing.quantity * ratio,
   }));
+
+  const stockByIngredient = useMemo(() => groupStock(stock), [stock]);
+  const availability = useMemo(
+    () => computeAvailability(ingredients, stockByIngredient, ratio),
+    [ingredients, stockByIngredient, ratio],
+  );
+  const statuses = useMemo(
+    () => (stock.length > 0 ? new Map(availability.items.map((i) => [i.ingredientId, i.status])) : undefined),
+    [stock, availability],
+  );
 
   const allDone = steps.length > 0 && firstUncheckedStep === null;
   const tabs: { id: Panel; label: string; count: number }[] = [
@@ -113,6 +131,7 @@ export function RecipeClientContent({
             checked={progress.checkedIngredients}
             onToggle={progress.toggleIngredient}
             formatQty={formatQty}
+            statuses={statuses}
           />
           {progress.hasProgress && <div className="mt-2 md:hidden">{resetButton}</div>}
         </section>
@@ -177,8 +196,26 @@ export function RecipeClientContent({
               All steps complete! Enjoy your meal.
             </p>
           )}
+          {ingredients.length > 0 && stock.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setCookedOpen(true)}
+              className="mt-6 flex h-12 w-full cursor-pointer items-center justify-center rounded-xl border border-basil/40 bg-card text-base font-semibold text-basil hover:bg-basil/10"
+            >
+              Cooked it: update the inventory
+            </button>
+          )}
         </section>
       </div>
+
+      <CookedSheet
+        open={cookedOpen}
+        onOpenChange={setCookedOpen}
+        recipeId={recipeId}
+        servings={currentServings}
+        items={availability.items}
+        stock={stockByIngredient}
+      />
 
       {cookModeOpen && (
         <CookMode

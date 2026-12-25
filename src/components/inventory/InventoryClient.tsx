@@ -1,0 +1,165 @@
+"use client";
+
+import { Link2Off, ScanBarcode, Search } from "lucide-react";
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import type { StorageLocation } from "@prisma/client";
+
+import type { Ingredient } from "@/components/admin/RecipeForm/types";
+import { IncompleteNotice } from "@/components/inventory/IncompleteNotice";
+import { ProductThumb } from "@/components/inventory/ProductThumb";
+import { StockItemSheet } from "@/components/inventory/StockItemSheet";
+import { EXPIRY_GROUP_LABEL, EXPIRY_GROUPS, expiryGroup, expiryLabel, isUnsafe } from "@/lib/expiry";
+import type { InventoryItem } from "@/lib/inventory";
+import { formatStock } from "@/lib/units";
+import { cn, normalizeStr } from "@/lib/utils";
+import { LOCATION_LABEL, LOCATIONS } from "@/lib/validations/inventory";
+
+type Filter = StorageLocation | "ALL" | "UNLINKED";
+
+interface InventoryClientProps {
+  items: InventoryItem[];
+  ingredients: Ingredient[];
+  today: string;
+  incomplete: number;
+}
+
+export function InventoryClient({ items, ingredients, today, incomplete }: InventoryClientProps) {
+  const [filter, setFilter] = useState<Filter>("ALL");
+  const [query, setQuery] = useState("");
+  const [openId, setOpenId] = useState<string | null>(null);
+
+  const unlinked = items.filter((i) => !i.product.ingredientId).length;
+  // The last unlinked product was just linked: fall back to the full list.
+  const active: Filter = filter === "UNLINKED" && unlinked === 0 ? "ALL" : filter;
+
+  const groups = useMemo(() => {
+    const q = normalizeStr(query.trim());
+    const shown = items.filter((i) => {
+      if (active === "UNLINKED" ? i.product.ingredientId : active !== "ALL" && i.location !== active) return false;
+      return !q || normalizeStr(`${i.product.name} ${i.product.brand ?? ""}`).includes(q);
+    });
+    return EXPIRY_GROUPS.map((g) => ({
+      group: g,
+      items: shown.filter((i) => expiryGroup(i.expiresAt, today) === g),
+    })).filter((g) => g.items.length > 0);
+  }, [items, active, query, today]);
+
+  const filters: Array<{ value: Filter; label: string }> = [
+    { value: "ALL", label: "All" },
+    ...LOCATIONS.map((l) => ({ value: l, label: LOCATION_LABEL[l] })),
+    ...(unlinked > 0 ? [{ value: "UNLINKED" as const, label: `Not linked (${unlinked})` }] : []),
+  ];
+
+  return (
+    <div className="mx-auto w-full max-w-3xl px-4 pb-6 pt-5 md:p-8">
+      <div className="flex items-end justify-between gap-3">
+        <div>
+          <h1 className="font-display text-3xl font-semibold text-ink">Inventory</h1>
+          <p className="mt-0.5 text-sm text-ink/60">{`${items.length} ${items.length === 1 ? "pack" : "packs"} at home`}</p>
+        </div>
+        <Link
+          href="/inventory/add"
+          className="flex h-12 shrink-0 items-center gap-2 rounded-full bg-basil px-5 text-base font-semibold text-on-basil hover:bg-basil/90"
+        >
+          <ScanBarcode className="size-5" />
+          Add food
+        </Link>
+      </div>
+
+      {incomplete > 0 && <IncompleteNotice count={incomplete} />}
+
+      {items.length === 0 ? (
+        <div className="py-20 text-center">
+          <p className="font-display text-xl font-semibold text-ink">Nothing in stock yet</p>
+          <p className="mt-1 text-base text-ink/70">Scan what is in your fridge, freezer and cupboards.</p>
+          <Link
+            href="/inventory/import"
+            className="mt-4 inline-flex h-12 items-center rounded-full border border-steam bg-card px-5 text-base font-medium text-ink hover:bg-steam/50"
+          >
+            Import a Carrefour Drive invoice
+          </Link>
+        </div>
+      ) : (
+        <>
+          <div className="relative mt-4">
+            <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-ink/50" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search your food"
+              aria-label="Search your food"
+              className="h-12 w-full rounded-full border border-steam bg-card pl-12 pr-4 text-base text-ink outline-none placeholder:text-ink/50 focus-visible:border-basil focus-visible:ring-[3px] focus-visible:ring-basil/30"
+            />
+          </div>
+          <div className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
+            {filters.map((f) => (
+              <button
+                key={f.value}
+                type="button"
+                aria-pressed={active === f.value}
+                onClick={() => setFilter(f.value)}
+                className={cn(
+                  "h-11 shrink-0 cursor-pointer rounded-full border px-4 text-sm font-medium",
+                  active === f.value ? "border-basil bg-basil text-on-basil" : "border-steam bg-card text-ink",
+                )}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+
+          {groups.length === 0 && <p className="py-16 text-center text-base text-ink/70">Nothing matches.</p>}
+          {groups.map(({ group, items: list }) => (
+            <section key={group} aria-labelledby={`group-${group}`} className="mt-5">
+              <h2
+                id={`group-${group}`}
+                className={cn("mb-1 text-sm font-semibold", group === "expired" ? "text-paprika" : "text-ink/70")}
+              >
+                {EXPIRY_GROUP_LABEL[group]}
+              </h2>
+              <ul className="divide-y divide-steam rounded-2xl border border-steam bg-card">
+                {list.map((item) => (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() => setOpenId(item.id)}
+                      className="flex min-h-16 w-full cursor-pointer items-center gap-3 px-3 py-2 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-basil"
+                    >
+                      <ProductThumb name={item.product.name} imageUrl={item.product.imageUrl} />
+                      <span className="min-w-0 flex-1">
+                        <span className="line-clamp-2 text-base font-medium leading-snug text-ink">{item.product.name}</span>
+                        <span className="mt-0.5 flex items-center gap-1.5 text-sm text-ink/60">
+                          {`${formatStock(item.remaining, item.product)} · ${LOCATION_LABEL[item.location]}`}
+                          {!item.product.ingredientId && (
+                            <Link2Off role="img" aria-label="Not linked to a recipe ingredient" className="size-3.5" />
+                          )}
+                        </span>
+                      </span>
+                      <span
+                        className={cn(
+                          "shrink-0 text-right text-sm font-medium",
+                          isUnsafe(item, today) ? "text-paprika" : "text-ink/70",
+                        )}
+                      >
+                        {expiryLabel(item, today)}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </>
+      )}
+
+      <StockItemSheet
+        item={items.find((i) => i.id === openId) ?? null}
+        ingredients={ingredients}
+        today={today}
+        onClose={() => setOpenId(null)}
+      />
+    </div>
+  );
+}
