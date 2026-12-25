@@ -97,7 +97,7 @@ Not found, timeout (3 s) or rate limited: same form, empty, barcode kept. Manual
 ## Open Food Facts, as tested 2026-12-25
 Five products from a Carrefour search looked up through `GET /api/v3/product/{barcode}`:
 - All five found. Four had full nutrition; red onions had only a name and a photo. An unknown code gives 404 with `result.id = product_not_found`.
-- `/api/v3/` returns flat `nutriments` (`proteins_100g`, `saturated-fat_100g`, `fiber_100g`…), not the nested shape in their v3 docs. Pin the path used and parse defensively.
+- `/api/v3/` returns flat `nutriments` (`proteins_100g`, `saturated-fat_100g`, `fiber_100g`…), while `/api/v3.6/` returns the documented nested `nutrition.aggregated_set.nutrients`. Use the pinned `/api/v3.6/` path.
 - `product_quantity` is the **whole pack**: 6000 ml for 6 × 1 L of milk. When `quantity` looks like `6x1L`, offer to save it as 6 packs of 1 L.
 - Absent nutrient = null: the milk has no fibre value.
 - `nutriments_estimated.lactose_100g` exists on some products (4.66 on one milk). Store it as `Product.lactose Float?` for spec 4.
