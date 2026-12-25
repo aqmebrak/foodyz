@@ -35,7 +35,7 @@ See the direction of our diet (enough protein? too much sugar?) and what to buy 
 | Fibre | g / 2,000 kcal | 30 g/day | Cerin, as above |
 | Salt | g / 2,000 kcal | ≤ 5 g/day | [sante.fr](https://www.sante.fr/limiter-les-produits-sales-et-le-sel-pour-preserver-sa-sante) |
 
-2,000 kcal is our reading aid for daily limits, not a personal target. Labels count lactose as sugar: subtract it where Ciqual gives it, otherwise mark sugars "may include milk sugar". Children, pregnancy and medical diets have other references: state it on the page.
+2,000 kcal is our reading aid for daily limits, not a personal target. Labels count lactose as sugar: subtract it where Ciqual or Open Food Facts gives it (the latter is an estimate), otherwise mark sugars "may include milk sugar". Children, pregnancy and medical diets have other references: state it on the page.
 
 ## Screen `/nutrition`
 - Five rows: value, reference band, plain verdict ("Low in fibre"). Colour is never the only signal.

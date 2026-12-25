@@ -21,7 +21,7 @@ Official, offered for Claude, address `https://claude.mcp.carrefour.fr/v1.2/mcp`
 - Loose vegetables have shop codes (`3000000041185` for 400 g of onions) that will not match anything we scan.
 - Milk came back as packs of 6. The brick scanned at home may carry another barcode than the pack.
 
-Not known: whether Carrefour allows clients other than Claude (their documentation page could not be opened).
+Not known: whether Carrefour allows clients other than Claude (their documentation page refused automated access; open [it](https://www.carrefour.fr/services/claude) in a browser).
 
 ## Approaches
 1. **Chosen for v1 — Claude fills the cart.** The app builds the list; "Copy for Claude" produces a ready prompt; the owner pastes it in Claude with the Carrefour connector on, reviews, and checks out on carrefour.fr. Uses the connector as published; nothing to maintain.

@@ -94,11 +94,19 @@ Not found, timeout (3 s) or rate limited: same form, empty, barcode kept. Manual
 - Env: `OFF_CONTACT_EMAIL` for `User-Agent: Foodyz/1.0 (…)`. `images.openfoodfacts.org` in `next.config.ts`. "Data: Open Food Facts" credit on product screens.
 - `sw.js` does not cache `/inventory`: stale stock misleads.
 
+## Open Food Facts, as tested 2026-12-25
+Five products from a Carrefour search looked up through `GET /api/v3/product/{barcode}`:
+- All five found. Four had full nutrition; red onions had only a name and a photo. An unknown code gives 404 with `result.id = product_not_found`.
+- `/api/v3/` returns flat `nutriments` (`proteins_100g`, `saturated-fat_100g`, `fiber_100g`…), not the nested shape in their v3 docs. Pin the path used and parse defensively.
+- `product_quantity` is the **whole pack**: 6000 ml for 6 × 1 L of milk. When `quantity` looks like `6x1L`, offer to save it as 6 packs of 1 L.
+- Absent nutrient = null: the milk has no fibre value.
+- `nutriments_estimated.lactose_100g` exists on some products (4.66 on one milk). Store it as `Product.lactose Float?` for spec 4.
+- Names are crowd-sourced ("Ognion rouge"), hence the editable confirm step.
+
 ## Tests
 - Unit: pure libs above, actions with mocked `db`, saved Open Food Facts responses (complete, no nutrition, not found).
 - E2E: manual add, typed barcode with lookup stubbed, partial use, throw away, two packs with different dates. Camera decoding: a unit test on a barcode image.
 
 ## Check first in the plan
 - Camera on a real iPhone, both in Safari and as the **installed app**. If the installed app fails: photo capture input decoded on the device.
-- Real v3 response shape. v3 nests nutrition under `product.nutrition.aggregated_set`; it could not be called from the authoring environment.
 - Share of our own groceries found, on about 20 items.
