@@ -12,7 +12,7 @@ vi.mock("@/lib/db", () => ({
       findUnique: vi.fn(),
     },
     recipeTag: { deleteMany: vi.fn(), create: vi.fn() },
-    tag: { upsert: vi.fn() },
+    tag: { findMany: vi.fn(), create: vi.fn() },
   },
 }));
 
@@ -114,5 +114,57 @@ describe("deleteRecipe", () => {
     vi.mocked(db.recipe.delete).mockRejectedValueOnce(new Error("foreign key"));
     const result = await deleteRecipe("id-1");
     expect(result).toEqual({ error: expect.any(String) });
+  });
+});
+
+describe("recipe tags", () => {
+  beforeEach(() => {
+    vi.mocked(db.recipe.create).mockResolvedValue({ id: "r1" } as never);
+    vi.mocked(db.tag.findMany).mockResolvedValue([{ id: "t1", name: "Sucré", slug: "sucre-tag" }]);
+    vi.mocked(db.tag.create).mockResolvedValue({ id: "t2" } as never);
+  });
+
+  it("reuses a tag whose stored slug differs from its name", async () => {
+    await createRecipe({ ...validRecipe, tags: ["Sucré"] });
+    expect(db.tag.create).not.toHaveBeenCalled();
+    expect(db.recipeTag.create).toHaveBeenCalledWith({ data: { recipeId: "r1", tagId: "t1" } });
+  });
+
+  it("creates a missing tag on update", async () => {
+    await updateRecipe("r1", { ...validRecipe, tags: ["Été"] });
+    expect(db.tag.create).toHaveBeenCalledWith({ data: { name: "Été", slug: "ete" } });
+    expect(db.recipeTag.create).toHaveBeenCalledWith({ data: { recipeId: "r1", tagId: "t2" } });
+  });
+});
+
+describe("recipe tags that look alike", () => {
+  const accented = { id: "a", name: "Sucré", slug: "sucre-tag" };
+  const plain = { id: "p", name: "Sucre", slug: "sucre" };
+
+  beforeEach(() => {
+    vi.mocked(db.recipe.create).mockResolvedValue({ id: "r1" } as never);
+  });
+
+  it.each([[[accented, plain]], [[plain, accented]]])("prefers the exact name", async (rows) => {
+    vi.mocked(db.tag.findMany).mockResolvedValue(rows);
+    await createRecipe({ ...validRecipe, tags: ["Sucre"] });
+    expect(db.recipeTag.create).toHaveBeenCalledWith({ data: { recipeId: "r1", tagId: "p" } });
+  });
+
+  it.each([
+    ["create", () => createRecipe({ ...validRecipe, tags: ["Sucré", "sucre"] })],
+    ["update", () => updateRecipe("r1", { ...validRecipe, tags: ["Sucré", "sucre"] })],
+  ])("links a tag once when two names resolve to it (%s)", async (_, save) => {
+    vi.mocked(db.tag.findMany).mockResolvedValue([accented]);
+    await save();
+    expect(db.recipeTag.create).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not attach a differently named tag that only holds the slug", async () => {
+    vi.mocked(db.tag.findMany).mockResolvedValue([{ id: "g", name: "Gâteaux", slug: "dessert" }]);
+    vi.mocked(db.tag.create).mockResolvedValue({ id: "new" } as never);
+    await createRecipe({ ...validRecipe, tags: ["Dessert"] });
+    expect(db.tag.create).toHaveBeenCalledWith({ data: { name: "Dessert", slug: "dessert-2" } });
+    expect(db.recipeTag.create).toHaveBeenCalledWith({ data: { recipeId: "r1", tagId: "new" } });
   });
 });

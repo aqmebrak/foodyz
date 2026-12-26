@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { BookOpen, Cake, MapPin, Package, Plus, Scale, Store, Tag } from "lucide-react";
+import { BookOpen, Cake, MapPin, Package, Scale, Store, Tag } from "lucide-react";
 
 export interface NavItem {
   href: string;
@@ -12,13 +12,12 @@ export interface NavItem {
 /** Everyday screens: shown directly in the desktop sidebar. */
 export const publicNav: NavItem[] = [
   { href: "/recipes", label: "Recipes", icon: BookOpen },
-  { href: "/recipes/new", label: "New recipe", icon: Plus, exact: true },
   { href: "/flan", label: "Flan map", icon: MapPin, exact: true },
 ];
 
 /** Data management: desktop "Admin" submenu, mobile "More" sheet. */
 export const adminNav: NavItem[] = [
-  { href: "/categories", label: "Categories", icon: Tag },
+  { href: "/tags", label: "Tags", icon: Tag },
   { href: "/ingredients", label: "Ingredients", icon: Package },
   { href: "/units", label: "Units", icon: Scale },
   { href: "/flans", label: "Manage flans", icon: Cake, exact: true },
@@ -26,7 +25,7 @@ export const adminNav: NavItem[] = [
 ];
 
 export function isNavActive(pathname: string, { href, exact }: NavItem): boolean {
-  // "/recipes" must not stay highlighted on "/recipes/new" (its own entry).
+  // "/recipes" must not stay highlighted on "/recipes/new" (a separate screen).
   if (href === "/recipes" && pathname === "/recipes/new") return false;
   return exact ? pathname === href : pathname === href || pathname.startsWith(href + "/");
 }

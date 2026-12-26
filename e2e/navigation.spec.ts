@@ -10,10 +10,10 @@ test.describe("Desktop sidebar", () => {
   test("shows everyday items directly and keeps admin items in a collapsed submenu", async ({ page }) => {
     await page.goto("/recipes");
     const main = page.getByRole("navigation", { name: "Main" });
-    for (const name of ["Recipes", "New recipe", "Flan map"]) {
+    for (const name of ["Recipes", "Flan map"]) {
       await expect(main.getByRole("link", { name })).toBeVisible();
     }
-    for (const name of ["Categories", "Ingredients", "Units", "Manage flans", "Flan shops"]) {
+    for (const name of ["Tags", "Ingredients", "Units", "Manage flans", "Flan shops"]) {
       await expect(main.getByRole("link", { name })).toHaveCount(0);
     }
 
@@ -24,7 +24,7 @@ test.describe("Desktop sidebar", () => {
     await admin.click();
     await expect(admin).toHaveAttribute("aria-expanded", "true");
     const adminNav = page.getByRole("navigation", { name: "Admin" });
-    for (const name of ["Categories", "Ingredients", "Units", "Manage flans", "Flan shops"]) {
+    for (const name of ["Tags", "Ingredients", "Units", "Manage flans", "Flan shops"]) {
       await expect(adminNav.getByRole("link", { name })).toBeVisible();
     }
   });
@@ -45,7 +45,6 @@ test.describe("Desktop sidebar", () => {
   test("Recipes is not highlighted on the new-recipe page", async ({ page }) => {
     await page.goto("/recipes/new");
     const main = page.getByRole("navigation", { name: "Main" });
-    await expect(main.getByRole("link", { name: "New recipe" })).toHaveAttribute("aria-current", "page");
     await expect(main.getByRole("link", { name: "Recipes", exact: true })).not.toHaveAttribute("aria-current", "page");
   });
 });

@@ -26,7 +26,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { type UnitFormValues,unitSchema } from "@/lib/validations/category";
+import { type UnitFormValues,unitSchema } from "@/lib/validations/lookups";
 
 interface Unit {
   id: string;

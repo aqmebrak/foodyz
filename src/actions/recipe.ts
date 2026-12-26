@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { put } from "@vercel/blob";
 
 import { db } from "@/lib/db";
+import { findTag, freeTagSlug } from "@/lib/tags";
 import { slugify } from "@/lib/utils";
 import { type RecipeFormValues,recipeSchema } from "@/lib/validations/recipe";
 
@@ -94,6 +95,19 @@ export async function getRecipeForAdminBySlug(slug: string) {
 // Mutations
 // ---------------------------------------------------------------------------
 
+async function findOrCreateTag(name: string) {
+  return (await findTag(name)) ?? db.tag.create({ data: { name, slug: await freeTagSlug(name) } });
+}
+
+async function linkTags(recipeId: string, names: string[]) {
+  // Two names can resolve to the same tag ("Sucré", "sucre"): link it once.
+  const tagIds = new Set<string>();
+  for (const name of names) tagIds.add((await findOrCreateTag(name)).id);
+  for (const tagId of tagIds) {
+    await db.recipeTag.create({ data: { recipeId, tagId } });
+  }
+}
+
 export async function createRecipe(data: RecipeFormValues) {
   const parsed = recipeSchema.safeParse(data);
   if (!parsed.success) {
@@ -120,18 +134,8 @@ export async function createRecipe(data: RecipeFormValues) {
       },
     });
 
-    // Upsert and connect tags
-    for (const tagName of tags) {
-      const tagSlug = slugify(tagName);
-      const tag = await db.tag.upsert({
-        where: { slug: tagSlug },
-        create: { name: tagName, slug: tagSlug },
-        update: {},
-      });
-      await db.recipeTag.create({
-        data: { recipeId: recipe.id, tagId: tag.id },
-      });
-    }
+    // Connect tags, creating the missing ones
+    await linkTags(recipe.id, tags);
   } catch (e) {
     console.error(e);
     return { error: "Failed to create recipe. The slug may already exist." };
@@ -175,17 +179,7 @@ export async function updateRecipe(id: string, data: RecipeFormValues) {
 
     // Replace tags: delete all, re-create
     await db.recipeTag.deleteMany({ where: { recipeId: id } });
-    for (const tagName of tags) {
-      const tagSlug = slugify(tagName);
-      const tag = await db.tag.upsert({
-        where: { slug: tagSlug },
-        create: { name: tagName, slug: tagSlug },
-        update: {},
-      });
-      await db.recipeTag.create({
-        data: { recipeId: id, tagId: tag.id },
-      });
-    }
+    await linkTags(id, tags);
   } catch (e) {
     console.error(e);
     return { error: "Failed to update recipe. The slug may already be taken." };
