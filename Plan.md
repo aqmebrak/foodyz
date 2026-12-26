@@ -38,6 +38,7 @@ This file only keeps the history table and the small open-items list below.
 | 25 PWA | Richer manifest, hand-written `public/sw.js` (shell precache + network-first cache of recent recipes / `/flan`), `offline.html`, install prompt in `MoreSheet`, caches cleared on sign-out. Spec/plan: `docs/superpowers/{specs,plans}/2026-11-15-pwa*`. PR #19. |
 | 26 Cleanup | Fixed the `IngredientCombobox` set-state-in-effect lint error (autoOpen now seeds initial state); recipe delete from the list shows a toast; tags on the recipe detail page link to `/recipes?tag=…`. |
 | 27 Tags | `/tags` CRUD replaces the unused `/categories`; `Category` dropped (names copied into tags, so prod needs `prisma migrate deploy` after the code). Recipe save matches tags by name or slug. Spec/plan: `docs/superpowers/{specs,plans}/2026-12-21-tags-crud*`. |
+| 28 Food inventory | `/inventory`: packs at home by location with expiry dates, barcode scan or typing, Carrefour Drive invoice import, "cooked it" takes stock out, recipes matched to stock from 75% (no AI). Products from Open Food Facts. Specs 3 to 5 (cart, nutrition, date photos) are drafts. Spec/plan: `docs/superpowers/specs/2026-12-25-food-inventory-overview.md`, `docs/superpowers/plans/2026-12-25-food-inventory.md`. PR #22. |
 
 **Manual follow-up for Phase 20:** open Prisma Studio against production and delete orphan `E2E Recipe …` rows left by past e2e runs.
 
@@ -45,7 +46,7 @@ This file only keeps the history table and the small open-items list below.
 
 ## Current test coverage
 
-- **Unit (Vitest):** 221 tests, 21 files — Server Actions (mocked `db`), pure libs (utils incl. Maps URL parsing + slugify, maps-url short-link expansion, rate-limit, steps, timers, parse-ingredients, filters, recipe-progress, form-draft).
+- **Unit (Vitest):** 290 tests, 26 files — Server Actions (mocked `db`), pure libs (utils incl. Maps URL parsing + slugify, maps-url short-link expansion, rate-limit, steps, timers, parse-ingredients, filters, recipe-progress, form-draft).
 - **E2E (Playwright, test DB):** 78 tests — `public`, `auth`, `recipe-create` / `recipe-edit` / `recipe-delete`, `cook-mode`, `lookups`, `flan` (admin CRUD), `flan-map` (quick-log, marker position), `shops` (shop URL editing), `navigation` (sidebar). Skipped: photo upload (needs Vercel Blob).
 
 ---
