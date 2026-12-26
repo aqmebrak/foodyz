@@ -58,3 +58,20 @@ export async function deleteIngredient(id: string) {
 
   revalidatePath("/ingredients");
 }
+
+/** "Always at home" ingredients (water, salt...) never count as missing in a recipe. */
+export async function setAlwaysHave(id: string, alwaysHave: boolean) {
+  if (typeof id !== "string" || !id || typeof alwaysHave !== "boolean") {
+    return { error: "Invalid data." };
+  }
+  try {
+    await db.ingredient.update({ where: { id }, data: { alwaysHave } });
+  } catch (e) {
+    console.error(e);
+    return { error: "Failed to update ingredient." };
+  }
+
+  revalidatePath("/ingredients");
+  revalidatePath("/recipes");
+  revalidatePath("/recipes/[slug]", "page");
+}

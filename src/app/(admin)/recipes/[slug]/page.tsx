@@ -9,6 +9,7 @@ import { getRecipeBySlug } from "@/actions/recipe";
 import { BackButton } from "@/components/recipes/BackButton";
 import { RecipeClientContent } from "@/components/recipes/RecipeClientContent";
 import { auth } from "@/lib/auth";
+import { getUsableStock } from "@/lib/inventory";
 import { splitSteps } from "@/lib/steps";
 import { formatDuration } from "@/lib/utils";
 
@@ -44,7 +45,7 @@ export default async function RecipePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [recipe, session] = await Promise.all([getRecipeBySlug(slug), auth()]);
+  const [recipe, session, stock] = await Promise.all([getRecipeBySlug(slug), auth(), getUsableStock()]);
   if (!recipe) notFound();
 
   const steps = splitSteps(recipe.instructions);
@@ -125,7 +126,9 @@ export default async function RecipePage({
       </div>
 
       <RecipeClientContent
+        recipeId={recipe.id}
         ingredients={recipe.ingredients}
+        stock={stock}
         steps={steps}
         originalServings={recipe.servings}
         recipeSlug={recipe.slug}

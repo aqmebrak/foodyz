@@ -39,6 +39,23 @@ function meta(recipe: Recipe): string {
   return parts.filter(Boolean).join(" · ");
 }
 
+/** Why a recipe is (or isn't quite) possible with the food at home. */
+function AvailabilityNote({ availability }: { availability: NonNullable<Recipe["availability"]> }) {
+  if (availability.level === "none") return null;
+  return (
+    <p
+      className={cn(
+        "mt-0.5 line-clamp-1 text-sm font-medium",
+        availability.level === "almost" ? "text-ink/70" : "text-basil",
+      )}
+    >
+      {availability.level === "ready" && "Can cook"}
+      {availability.level === "check" && "Can cook, check amounts"}
+      {availability.level === "almost" && `Missing ${availability.missing.join(", ")}`}
+    </p>
+  );
+}
+
 interface RecipeRowProps {
   recipe: Recipe;
   selected: boolean;
@@ -73,6 +90,7 @@ export function RecipeRow({ recipe, selected, onOpenDrawer }: RecipeRowProps) {
               <span className="rounded-full bg-yolk/25 px-2 py-0.5 text-xs font-medium text-ink">Draft</span>
             )}
           </p>
+          {recipe.availability && <AvailabilityNote availability={recipe.availability} />}
         </div>
       </Link>
       <div className="absolute right-2 top-2 hidden md:block">

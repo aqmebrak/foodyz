@@ -36,7 +36,7 @@ describe("filterRecipes", () => {
 
   it("hides drafts by default and shows them with drafts=true", () => {
     expect(filterRecipes(recipes, none).map((x) => x.title)).not.toContain("Brouillon");
-    expect(filterRecipes(recipes, { ...none, drafts: true }).map((x) => x.title)).toContain("Brouillon");
+    expect(filterRecipes(recipes, { ...none, drafts: true, home: false }).map((x) => x.title)).toContain("Brouillon");
   });
 
   it("matches title accent-insensitively", () => {
@@ -59,7 +59,7 @@ describe("filterRecipes", () => {
 
 describe("url state", () => {
   it("round-trips", () => {
-    const f = { q: "tarte", tag: "Dessert", diff: "EASY", time: 45, serv: "3-4", drafts: true };
+    const f = { q: "tarte", tag: "Dessert", diff: "EASY", time: 45, serv: "3-4", drafts: true, home: false };
     expect(parseFilters(new URLSearchParams(serializeFilters(f)))).toEqual(f);
   });
   it("omits defaults and ignores junk", () => {
@@ -76,7 +76,7 @@ describe("countActiveFilters", () => {
   it("counts sheet filters only", () => {
     expect(countActiveFilters(none)).toBe(0);
     expect(countActiveFilters({ ...none, q: "x", tag: "y" })).toBe(0);
-    expect(countActiveFilters({ ...none, diff: "EASY", time: 20, serv: "5+", drafts: true })).toBe(4);
+    expect(countActiveFilters({ ...none, diff: "EASY", time: 20, serv: "5+", drafts: true, home: false })).toBe(4);
   });
 });
 
@@ -89,8 +89,8 @@ describe("pushRecent", () => {
 
 describe("clearSheetFilters", () => {
   it("clears sheet filters but keeps search text and tag", () => {
-    const f = { q: "pâtes", tag: "Dessert", diff: "HARD", time: 30, serv: "5+", drafts: true };
-    expect(clearSheetFilters(f)).toEqual({ q: "pâtes", tag: "Dessert", diff: "", time: 0, serv: "", drafts: false });
+    const f = { q: "pâtes", tag: "Dessert", diff: "HARD", time: 30, serv: "5+", drafts: true, home: false };
+    expect(clearSheetFilters(f)).toEqual({ q: "pâtes", tag: "Dessert", diff: "", time: 0, serv: "", drafts: false, home: false });
   });
 });
 
@@ -99,5 +99,21 @@ describe("countVisible", () => {
   it("excludes drafts unless shown", () => {
     expect(countVisible(rs, false)).toBe(1);
     expect(countVisible(rs, true)).toBe(2);
+  });
+});
+
+describe("with what we have", () => {
+  const availability = (level: "ready" | "check" | "almost" | "none") => ({ level, items: [], missing: [], firstExpiry: null });
+  const rs = [
+    r({ title: "None", availability: availability("none") }),
+    r({ title: "Almost", availability: availability("almost") }),
+    r({ title: "Ready", availability: availability("ready") }),
+    r({ title: "Check", availability: availability("check") }),
+  ];
+  it("lists what can be cooked, surest first", () => {
+    expect(filterRecipes(rs, { ...none, home: true }).map((x) => x.title)).toEqual(["Ready", "Check", "Almost"]);
+  });
+  it("survives a reload", () => {
+    expect(parseFilters(new URLSearchParams(serializeFilters({ ...none, home: true }))).home).toBe(true);
   });
 });

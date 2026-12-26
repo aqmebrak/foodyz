@@ -1,3 +1,4 @@
+import type { AvailabilityLevel } from "@/lib/recipe-availability";
 import { normalizeStr } from "@/lib/utils";
 
 export interface FilterableRecipe {
@@ -10,6 +11,8 @@ export interface FilterableRecipe {
   servings: number;
   tags: Array<{ tag: { name: string } }>;
   ingredients: Array<{ ingredient: { name: string } }>;
+  /** What the inventory says; absent when nothing is in stock. */
+  availability?: { level: AvailabilityLevel; missing: string[]; firstExpiry: string | null };
 }
 
 export const TIME_OPTIONS = [20, 30, 45, 60] as const;
@@ -26,6 +29,8 @@ export interface RecipeFilterState {
   /** One of SERVINGS_OPTIONS or "" = any. */
   serv: string;
   drafts: boolean;
+  /** Only recipes the inventory covers (at least 75% of the ingredients). */
+  home: boolean;
 }
 
 export function parseFilters(params: URLSearchParams): RecipeFilterState {
@@ -39,6 +44,7 @@ export function parseFilters(params: URLSearchParams): RecipeFilterState {
     time: (TIME_OPTIONS as readonly number[]).includes(time) ? time : 0,
     serv: (SERVINGS_OPTIONS as readonly string[]).includes(serv) ? serv : "",
     drafts: params.get("drafts") === "1",
+    home: params.get("home") === "1",
   };
 }
 
@@ -50,6 +56,7 @@ export function serializeFilters(f: RecipeFilterState): string {
   if (f.time) p.set("time", String(f.time));
   if (f.serv) p.set("serv", f.serv);
   if (f.drafts) p.set("drafts", "1");
+  if (f.home) p.set("home", "1");
   return p.toString();
 }
 
@@ -69,7 +76,7 @@ export function countVisible(recipes: Array<{ published: boolean }>, drafts: boo
 }
 
 export function hasAnyFilter(f: RecipeFilterState): boolean {
-  return !!f.q.trim() || !!f.tag || countActiveFilters(f) > 0;
+  return !!f.q.trim() || !!f.tag || f.home || countActiveFilters(f) > 0;
 }
 
 function matchesServings(servings: number, serv: string): boolean {
@@ -81,8 +88,9 @@ function matchesServings(servings: number, serv: string): boolean {
 
 export function filterRecipes<T extends FilterableRecipe>(recipes: T[], f: RecipeFilterState): T[] {
   const q = normalizeStr(f.q.trim());
-  return recipes.filter((r) => {
+  const found = recipes.filter((r) => {
     if (!f.drafts && !r.published) return false;
+    if (f.home && (r.availability?.level ?? "none") === "none") return false;
     if (q) {
       const hit =
         normalizeStr(r.title).includes(q) ||
@@ -95,6 +103,22 @@ export function filterRecipes<T extends FilterableRecipe>(recipes: T[], f: Recip
     if (!matchesServings(r.servings, f.serv)) return false;
     return true;
   });
+  return f.home ? found.sort(byAvailability) : found;
+}
+
+const LEVEL_ORDER: Record<AvailabilityLevel, number> = { ready: 0, check: 1, almost: 2, none: 3 };
+
+/** Complete recipes first; within a level, fewest missing, then the food that expires soonest. */
+function byAvailability(a: FilterableRecipe, b: FilterableRecipe): number {
+  const x = a.availability;
+  const y = b.availability;
+  if (!x || !y) return 0;
+  return (
+    LEVEL_ORDER[x.level] - LEVEL_ORDER[y.level] ||
+    x.missing.length - y.missing.length ||
+    (x.firstExpiry ?? "9999").localeCompare(y.firstExpiry ?? "9999") ||
+    a.title.localeCompare(b.title, "fr")
+  );
 }
 
 export function pushRecent(list: string[], slug: string): string[] {

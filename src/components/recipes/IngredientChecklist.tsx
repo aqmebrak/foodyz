@@ -1,15 +1,35 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { Check, CircleAlert, CircleCheck, CircleDashed } from "lucide-react";
 
+import type { IngredientStatus } from "@/lib/recipe-availability";
 import { cn, unitLabel } from "@/lib/utils";
+
+const STOCK_NOTE: Record<Exclude<IngredientStatus, "staple">, { label: string; icon: typeof Check; className: string }> = {
+  have: { label: "At home", icon: CircleCheck, className: "text-basil" },
+  check: { label: "At home, check the amount", icon: CircleAlert, className: "text-ink/70" },
+  short: { label: "Not enough", icon: CircleDashed, className: "text-paprika" },
+  missing: { label: "Missing", icon: CircleDashed, className: "text-paprika" },
+};
+
+function StockNote({ status }: { status: IngredientStatus | undefined }) {
+  if (!status || status === "staple") return null;
+  const { label, icon: Icon, className } = STOCK_NOTE[status];
+  return (
+    <span className={cn("flex items-center gap-1 text-sm", className)}>
+      <Icon className="size-3.5 shrink-0" />
+      {label}
+    </span>
+  );
+}
 
 export interface ChecklistIngredient {
   id: string;
+  ingredientId: string;
   quantity: number;
   notes: string | null;
-  ingredient: { name: string };
-  unit: { abbreviation: string } | null;
+  ingredient: { name: string; alwaysHave: boolean };
+  unit: { name: string; abbreviation: string } | null;
 }
 
 interface IngredientChecklistProps {
@@ -17,6 +37,8 @@ interface IngredientChecklistProps {
   checked: Set<string>;
   onToggle: (id: string) => void;
   formatQty: (n: number) => string;
+  /** Inventory status per ingredient id; omit to hide it. */
+  statuses?: Map<string, IngredientStatus>;
 }
 
 export function IngredientChecklist({
@@ -24,6 +46,7 @@ export function IngredientChecklist({
   checked,
   onToggle,
   formatQty,
+  statuses,
 }: IngredientChecklistProps) {
   return (
     <ul className="flex flex-col divide-y divide-steam">
@@ -62,6 +85,7 @@ export function IngredientChecklist({
                 {item.notes && (
                   <span className="block text-sm text-ink/60">{item.notes}</span>
                 )}
+                <StockNote status={statuses?.get(item.ingredientId)} />
               </span>
             </button>
           </li>
