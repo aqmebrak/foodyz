@@ -7,6 +7,7 @@ import type { StorageLocation } from "@prisma/client";
 
 import type { Ingredient } from "@/components/admin/RecipeForm/types";
 import { IncompleteNotice } from "@/components/inventory/IncompleteNotice";
+import { OffCredit } from "@/components/inventory/OffCredit";
 import { ProductThumb } from "@/components/inventory/ProductThumb";
 import { StockItemSheet } from "@/components/inventory/StockItemSheet";
 import { EXPIRY_GROUP_LABEL, EXPIRY_GROUPS, expiryGroup, expiryLabel, isUnsafe } from "@/lib/expiry";
@@ -151,6 +152,7 @@ export function InventoryClient({ items, ingredients, today, incomplete }: Inven
               </ul>
             </section>
           ))}
+          <OffCredit className="mt-6" />
         </>
       )}
 

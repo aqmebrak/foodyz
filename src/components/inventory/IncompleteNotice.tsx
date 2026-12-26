@@ -5,6 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { completeProducts } from "@/actions/delivery";
+import { BATCH_PAUSE_MS, sleep } from "@/lib/retry-delay";
 
 /** Shown while some products were saved without an answer from the product database. */
 export function IncompleteNotice({ count }: { count: number }) {
@@ -21,7 +22,9 @@ export function IncompleteNotice({ count }: { count: number }) {
           break;
         }
         updated += result.updated;
-        if (result.left === 0) {
+        if (result.left > 0) {
+          await sleep(BATCH_PAUSE_MS);
+        } else {
           toast.success(`${updated} ${updated === 1 ? "product" : "products"} completed`);
           break;
         }

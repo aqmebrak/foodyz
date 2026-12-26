@@ -69,6 +69,22 @@ function headers(): HeadersInit {
   return { "User-Agent": contact ? `Foodyz/1.0 (${contact})` : "Foodyz/1.0" };
 }
 
+/**
+ * Requests allowed in any minute, a little under what Open Food Facts accepts from one address
+ * (10 searches, 15 product reads): going over can get the address banned.
+ * Counted per server instance, enough for one household.
+ */
+const PER_MINUTE = { search: 8, product: 12 };
+const recent: Record<keyof typeof PER_MINUTE, number[]> = { search: [], product: [] };
+
+function mayCall(kind: keyof typeof PER_MINUTE): boolean {
+  const now = Date.now();
+  recent[kind] = recent[kind].filter((t) => now - t < 60_000);
+  if (recent[kind].length >= PER_MINUTE[kind]) return false;
+  recent[kind].push(now);
+  return true;
+}
+
 function str(v: unknown): string | null {
   return typeof v === "string" && v.trim() ? v.trim() : null;
 }
@@ -182,9 +198,11 @@ export function parseSearchHit(hit: unknown): { barcode: string; draft: ProductD
 
 /**
  * Looks up to SEARCH_MAX barcodes up at once. Barcodes missing from the result are unknown there.
- * Null when the service didn't answer, which is common under load: try again a few seconds later.
+ * Null when the service didn't answer, which is common under load, or when we reached our own limit:
+ * try again later (see `retryDelay`).
  */
 export async function fetchOffProducts(barcodes: string[]): Promise<Record<string, ProductDraft> | null> {
+  if (!mayCall("search")) return null;
   const query = new URLSearchParams({
     code: barcodes.slice(0, SEARCH_MAX).join(","),
     fields: SEARCH_FIELDS,
@@ -212,6 +230,7 @@ export async function fetchOffProducts(barcodes: string[]): Promise<Record<strin
 
 /** `barcode` must already be validated (digits only). Never throws. */
 export async function fetchOffProduct(barcode: string): Promise<LookupResult> {
+  if (!mayCall("product")) return { status: "unavailable" };
   try {
     const res = await fetch(`${baseUrl()}${API_PATH}/${barcode}?fields=${FIELDS}`, {
       headers: headers(),

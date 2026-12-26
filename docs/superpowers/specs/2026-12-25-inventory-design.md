@@ -46,7 +46,7 @@ Built against six real Drive invoices; the fixture in the repository is invented
 - Food sold by weight ("0.228 kg à 26.90/kg") takes that weight. Fruit and vegetables delivered by 2 or more count as pieces ("Kiwi" × 4 = 4 kiwis).
 - The article count printed on the invoice is compared with what was read; a difference shows a warning.
 - Review before saving: untick, type dates, change location, size, ingredient. An ingredient is preselected only when the product name starts with it. No date is allowed.
-- Invoices carry no pack size: up to 25 barcodes go to Open Food Facts per request (`/api/v2/search`), in the background. That search often answers 503, so it retries, and products saved without an answer can be completed later from `/inventory`.
+- Invoices carry no pack size: up to 25 barcodes go to Open Food Facts per request (`/api/v2/search`), in the background. That search often answers 503, so it retries with growing pauses, and products saved without an answer can be completed later from `/inventory`.
 - Saved in one transaction, once per invoice number, with undo.
 
 ## Screens
@@ -60,7 +60,7 @@ Built against six real Drive invoices; the fixture in the repository is invented
 - Every stock change writes `StockItem` and `StockMovement` in one `db.$transaction`; `remaining` never goes below 0.
 - "Today" is Europe/Paris, since the server runs in UTC.
 - Every inventory action calls `auth()`: server actions can be posted through the app's public routes.
-- Env: `OFF_CONTACT_EMAIL` for `User-Agent: Foodyz/1.0 (…)`. `images.openfoodfacts.org` in `next.config.ts`. "Data: Open Food Facts" credit on product screens.
+- Env: `OFF_CONTACT_EMAIL` for `User-Agent: Foodyz/1.0 (…)`. `images.openfoodfacts.org` in `next.config.ts`. Credit and licences (ODbL, photos CC BY-SA) on every inventory screen (`OffCredit`). At most 8 searches and 12 product reads per minute, under their limits of 10 and 15.
 - `sw.js` does not cache `/inventory`: stale stock misleads.
 
 ## Open Food Facts, as tested 2026-12-25

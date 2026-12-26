@@ -22,6 +22,7 @@ import {
   type ProductValue,
   secondaryButton,
 } from "@/components/inventory/fields";
+import { OffCredit } from "@/components/inventory/OffCredit";
 import { ProductThumb } from "@/components/inventory/ProductThumb";
 import type { KnownProduct } from "@/lib/inventory-server";
 import { NO_NUTRITION, nutritionOf, type ProductDraft } from "@/lib/open-food-facts";
@@ -299,13 +300,8 @@ function StockForm({ target, today, ingredients, onIngredientCreated, onDone }: 
           {saving ? "Saving…" : "Add to inventory"}
         </button>
       </div>
-      {target.kind === "new" && target.draft && (
-        <p className="text-center text-xs text-ink/60">
-          Product data:{" "}
-          <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener noreferrer" className="underline">
-            Open Food Facts
-          </a>
-        </p>
+      {(known || (target.kind === "new" && target.draft)) && (
+        <OffCredit barcode={target.kind === "new" ? target.barcode : null} />
       )}
     </form>
   );

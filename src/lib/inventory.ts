@@ -17,6 +17,7 @@ export interface InventoryItem {
   dateKind: DateKind | null;
   product: {
     id: string;
+    barcode: string | null;
     name: string;
     brand: string | null;
     imageUrl: string | null;
@@ -44,6 +45,7 @@ export async function getInventory(): Promise<InventoryItem[]> {
       product: {
         select: {
           id: true,
+          barcode: true,
           name: true,
           brand: true,
           imageUrl: true,

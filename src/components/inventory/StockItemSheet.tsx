@@ -19,6 +19,7 @@ import {
   type ProductValue,
   secondaryButton,
 } from "@/components/inventory/fields";
+import { OffCredit } from "@/components/inventory/OffCredit";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import type { InventoryItem } from "@/lib/inventory";
 import { formatStock } from "@/lib/units";
@@ -205,6 +206,7 @@ function SheetBody({ item, ingredients: initialIngredients, today, onClose }: St
           <Trash2 className="size-4" />
           Added by mistake: remove
         </button>
+        {product.barcode && <OffCredit barcode={product.imageUrl ? product.barcode : null} />}
       </div>
     </>
   );

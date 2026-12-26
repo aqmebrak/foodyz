@@ -45,6 +45,8 @@ test("adds packs by hand, uses some, throws the rest away", async ({ page }) => 
   await addByHand(page, name, "450", { packs: 2 });
   await page.goto("/inventory");
   await expect(row(page, name)).toHaveCount(2);
+  await expect(page.getByRole("link", { name: "Open Food Facts" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "CC BY-SA" })).toBeVisible();
 
   await row(page, name).first().getByRole("button").click();
   await page.getByLabel("Amount left (g)").fill("200");

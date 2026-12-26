@@ -19,15 +19,16 @@ import {
   type ProductValue,
   secondaryButton,
 } from "@/components/inventory/fields";
+import { OffCredit } from "@/components/inventory/OffCredit";
 import { confidentIngredient } from "@/lib/ingredient-match";
 import { NO_NUTRITION, nutritionOf, type ProductDraft } from "@/lib/open-food-facts";
+import { BATCH_PAUSE_MS, retryDelay, sleep } from "@/lib/retry-delay";
 import { formatAmount } from "@/lib/units";
 import { cn } from "@/lib/utils";
 import { LOCATION_LABEL, LOCATIONS } from "@/lib/validations/inventory";
 
 const BATCH = 25;
-const TRIES = 5;
-const RETRY_MS = 5000;
+const TRIES = 4;
 
 interface Row {
   line: ReviewLine;
@@ -164,6 +165,7 @@ function ReviewForm({ review, ingredients: initialIngredients, onCancel }: Revie
     async function lookUp() {
       const codes = [...new Set(review.lines.flatMap((l) => (l.known ? [] : (l.barcode ?? []))))];
       for (let i = 0; i < codes.length; i += BATCH) {
+        if (i > 0) await sleep(BATCH_PAUSE_MS);
         const batch = codes.slice(i, i + BATCH);
         for (let attempt = 1; attempt <= TRIES && !stopped; attempt++) {
           const result = await lookupProducts(batch).catch(() => null);
@@ -179,7 +181,7 @@ function ReviewForm({ review, ingredients: initialIngredients, onCancel }: Revie
             );
             break;
           }
-          if (attempt < TRIES) await new Promise((resolve) => setTimeout(resolve, RETRY_MS));
+          if (attempt < TRIES) await sleep(retryDelay(attempt));
         }
       }
       if (!stopped) setLooking(false);
@@ -349,12 +351,7 @@ function ReviewForm({ review, ingredients: initialIngredients, onCancel }: Revie
           {saving ? "Saving…" : `Add ${selected.length} ${selected.length === 1 ? "product" : "products"}`}
         </button>
       </div>
-      <p className="text-center text-xs text-ink/60">
-        Pack sizes and nutrition:{" "}
-        <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener noreferrer" className="underline">
-          Open Food Facts
-        </a>
-      </p>
+      <OffCredit />
     </form>
   );
 }
