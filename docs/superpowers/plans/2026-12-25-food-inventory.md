@@ -29,4 +29,4 @@
 - [ ] 8. Migrate preprod and test the preview, migrate production, **then** merge
 - [ ] 9. Switch "Always have" on for eau, sel, poivre in production
 - [ ] 10. Try the camera on an iPhone, Safari and installed app
-- [ ] 11. Row in `Plan.md` on merge
+- [x] 11. Row in `Plan.md` on merge
