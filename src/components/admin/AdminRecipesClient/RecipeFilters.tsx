@@ -36,7 +36,7 @@ function Chip({ active, onClick, children, className }: ChipProps) {
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={cn("group flex h-11 shrink-0 snap-start items-center", className)}
+      className={cn("group cursor-pointer flex h-11 shrink-0 snap-start items-center", className)}
     >
       <span
         className={cn(
@@ -96,7 +96,7 @@ export function RecipeFilters({ filters, tags, showHome, resultCount, onChange, 
         )}
       </div>
 
-      <div className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:px-0">
+      <div className="mt-2 -mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 scrollbar-none [&::-webkit-scrollbar]:hidden md:mx-0 md:px-0">
         {showHome && (
           <Chip active={filters.home} onClick={() => onChange({ home: !filters.home })}>
             <Refrigerator className="mr-1.5 size-4" />

@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { PrismaClient } from "@prisma/client";
 
-// Categories, ingredients and units share the same CRUD table pattern.
+// Tags, ingredients and units share the same CRUD table pattern.
 // Each test creates its own uniquely named row and deletes it through the UI;
 // afterAll is a safety net for rows left behind by a failed run.
 
@@ -11,7 +11,8 @@ const abbr = `e2e${runId}`; // unit abbreviation (max 20 chars)
 
 test.afterAll(async () => {
   const db = new PrismaClient();
-  await db.category.deleteMany({ where: { name: { startsWith: prefix } } });
+  await db.recipe.deleteMany({ where: { title: { startsWith: prefix } } });
+  await db.tag.deleteMany({ where: { name: { startsWith: prefix } } });
   await db.ingredient.deleteMany({ where: { name: { startsWith: prefix } } });
   await db.unit.deleteMany({ where: { name: { startsWith: prefix } } });
   await db.$disconnect();
@@ -45,54 +46,64 @@ async function submitAndWait(page: Page, buttonName: string) {
   await done;
 }
 
-test.describe("Categories", () => {
-  const name = `${prefix} Category ${runId}`;
-  const renamed = `${prefix} Category Renamed ${runId}`;
-
-  test("creates, renames and deletes a category", async ({ page }) => {
-    await page.goto("/categories");
-    await page.getByRole("button", { name: "New category" }).click();
+test.describe("Tags", () => {
+  async function createTag(page: Page, name: string) {
+    await page.getByRole("button", { name: "New tag" }).click();
     await page.getByLabel("Name").fill(name);
-    await page.getByLabel("Description").fill("Created by Playwright");
-    await page.getByRole("button", { name: "Create category" }).click();
-    await expect(row(page, name)).toHaveCount(1);
+    await page.getByRole("button", { name: "Create tag" }).click();
+  }
 
-    await page.reload();
-    await expect(row(page, name)).toContainText("Created by Playwright");
+  test("creates, renames and deletes a tag", async ({ page }) => {
+    const name = `${prefix} Tag ${runId}`;
+    const renamed = `${prefix} Tag Renamed ${runId}`;
+    await page.goto("/tags");
+    await createTag(page, name);
+    await expect(row(page, name)).toHaveCount(1);
 
     await rename(page, name, renamed);
     await deleteRow(page, renamed);
   });
 
-  test("a duplicate slug is rejected and not created twice", async ({ page }) => {
-    const dup = `${prefix} Category Dup ${runId}`;
-    await page.goto("/categories");
-    await page.getByRole("button", { name: "New category" }).click();
-    await page.getByLabel("Name").fill(dup);
-    await page.getByRole("button", { name: "Create category" }).click();
+  test("a duplicate name is rejected with a message", async ({ page }) => {
+    const dup = `${prefix} Tag Dup ${runId}`;
+    await page.goto("/tags");
+    await createTag(page, dup);
     await expect(row(page, dup)).toHaveCount(1);
 
-    await page.getByRole("button", { name: "New category" }).click();
-    await page.getByLabel("Name").fill(dup);
-    await submitAndWait(page, "Create category");
+    await createTag(page, dup.toUpperCase());
+    await expect(page.getByText("A tag with this name already exists.")).toBeVisible();
     await page.reload();
     await expect(row(page, dup)).toHaveCount(1);
 
     await deleteRow(page, dup);
   });
 
-  // Server errors from the action must surface in the form.
-  test("a duplicate slug shows an error message", async ({ page }) => {
-    const dup = `${prefix} Category Msg ${runId}`;
-    await page.goto("/categories");
-    await page.getByRole("button", { name: "New category" }).click();
-    await page.getByLabel("Name").fill(dup);
-    await page.getByRole("button", { name: "Create category" }).click();
-    await expect(row(page, dup)).toHaveCount(1);
-    await page.getByRole("button", { name: "New category" }).click();
-    await page.getByLabel("Name").fill(dup);
-    await page.getByRole("button", { name: "Create category" }).click();
-    await expect(page.getByText(/may already exist|already be taken/)).toBeVisible();
+  test("shows the usage count, and deleting a used tag keeps the recipe", async ({ page }) => {
+    const name = `${prefix} Tag Used ${runId}`;
+    const title = `${prefix} Tagged recipe ${runId}`;
+    const db = new PrismaClient();
+    await db.recipe.create({
+      data: {
+        title,
+        slug: `e2e-tagged-${runId}`,
+        instructions: "Mix.",
+        prepTime: 1,
+        cookTime: 1,
+        servings: 1,
+        tags: { create: { tag: { create: { name, slug: `e2e-tag-used-${runId}` } } } },
+      },
+    });
+
+    await page.goto("/tags");
+    await expect(row(page, name).getByRole("cell").nth(1)).toHaveText("1");
+
+    await row(page, name).getByRole("button").last().click();
+    await expect(page.getByRole("dialog")).toContainText("will be removed from 1 recipe(s). Recipes are kept.");
+    await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+    await expect(row(page, name)).toHaveCount(0);
+
+    expect(await db.recipe.count({ where: { title } })).toBe(1);
+    await db.$disconnect();
   });
 });
 

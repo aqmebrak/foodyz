@@ -1,6 +1,6 @@
 # Foodyz
 
-A personal recipe manager built with Next.js. The whole app sits behind login — you sign in once and get both the recipe library and the CRUD screens to manage it (recipes, categories, ingredients, units), plus a personal flan (custard tart) tasting map around Lyon.
+A personal recipe manager built with Next.js. The whole app sits behind login — you sign in once and get both the recipe library and the CRUD screens to manage it (recipes, tags, ingredients, units), plus a personal flan (custard tart) tasting map around Lyon.
 
 ## Tech Stack
 

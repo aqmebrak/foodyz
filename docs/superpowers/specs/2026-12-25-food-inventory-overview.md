@@ -36,10 +36,10 @@ One shared household, no per-user stock: the app already shares recipes between 
 - Recipe data is loose: in `data.json` the most common unit is "none" (137 rows, against 136 in grams), and quantity can be 0. Matching must work without exact quantities.
 
 ## Rollout constraints (all specs)
-- **PR 21** (tags, drops `Category`) is on hold and owned elsewhere. Nothing here uses `Category`. Overlaps: `schema.prisma`, `nav-items.ts`, `seed.ts`, and `lib/validations/category.ts`, which it renames to `lookups.ts`. Put new schemas in new files.
-- **Migrations:** `prisma migrate deploy` runs every migration present on the branch. PR 21 isn't on `main`, so migrating from the inventory branch applies the inventory tables only. Once PR 21 is merged, a deploy from `main` also drops `Category`: back up first.
-- Vercel does not run migrations. These are additive, so migrate production **before** merging each feature (the reverse of PR 21).
-- **Previews share the production database.** An inventory preview would fail on missing tables, or write test food into real stock. Until production is migrated, recipe and inventory pages fail on previews.
+- PR 21 (tags, drops `Category`) is merged and migrated on preprod and production. The inventory migration comes after it and only adds things.
+- Vercel does not run migrations. Order: migrate preprod, test the preview, migrate production, **then** merge (merging deploys).
+- Previews use the preprod database, and share the Blob store with production: don't delete or replace photos there.
+- `prisma migrate` connects through `DIRECT_URL`. If the env file lacks it, Prisma takes the one in `.env`, the local database.
 
 ## Owner's decisions (2026-12-25)
 1. Fridge, freezer and cupboard: same screen, a location per pack.

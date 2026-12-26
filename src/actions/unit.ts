@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { db } from "@/lib/db";
-import { type UnitFormValues,unitSchema } from "@/lib/validations/category";
+import { type UnitFormValues,unitSchema } from "@/lib/validations/lookups";
 
 export async function getUnits() {
   return db.unit.findMany({ orderBy: { name: "asc" } });
