@@ -184,7 +184,7 @@ export function IngredientsClient({ ingredients }: IngredientsClientProps) {
 
   return (
     <div className="px-4 py-5 md:p-8 max-w-3xl">
-      <div className="flex items-center justify-between mb-6">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold text-ink">Ingredients</h1>
           <p className="text-sm text-muted-foreground mt-0.5">{ingredients.length} total</p>
