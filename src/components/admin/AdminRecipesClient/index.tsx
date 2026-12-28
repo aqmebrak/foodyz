@@ -2,10 +2,9 @@
 
 import { Plus } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { getRecipeForAdmin } from "@/actions/recipe";
 import { Button } from "@/components/ui/button";
 import { useRecentRecipes } from "@/hooks/use-recent-recipes";
 import {
@@ -21,23 +20,17 @@ import {
 import { RecentRecipes } from "./RecentRecipes";
 import { RecipeFilters } from "./RecipeFilters";
 import { RecipeRow } from "./RecipeRow";
-import { RecipeViewDrawer } from "./RecipeViewDrawer";
-import type { Recipe, SelectedRecipe } from "./types";
+import type { Recipe } from "./types";
 
 interface AdminRecipesClientProps {
   recipes: Recipe[];
 }
 
 export function AdminRecipesClient({ recipes }: AdminRecipesClientProps) {
-  const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
   const [filters, setFilters] = useState<RecipeFilterState>(() => parseFilters(searchParams));
-
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [selectedRecipe, setSelectedRecipe] = useState<SelectedRecipe | null>(null);
-  const [loadingDrawer, setLoadingDrawer] = useState(false);
 
   const recentSlugs = useRecentRecipes();
 
@@ -64,8 +57,6 @@ export function AdminRecipesClient({ recipes }: AdminRecipesClientProps) {
     }
     const t = setTimeout(() => {
       const params = new URLSearchParams(serializeFilters(filters));
-      const recipe = new URLSearchParams(window.location.search).get("recipe");
-      if (recipe) params.set("recipe", recipe);
       const qs = params.toString();
       window.history.replaceState(window.history.state, "", qs ? `${pathname}?${qs}` : pathname);
     }, 300);
@@ -82,46 +73,6 @@ export function AdminRecipesClient({ recipes }: AdminRecipesClientProps) {
 
   function clearFilters() {
     setFilters({ q: "", tag: "", diff: "", time: 0, serv: "", drafts: false, home: false });
-  }
-
-  async function openRecipe(id: string) {
-    setSelectedId(id);
-    setLoadingDrawer(true);
-    const recipe = await getRecipeForAdmin(id);
-    setSelectedRecipe(recipe);
-    setLoadingDrawer(false);
-  }
-
-  // Open the recipe named in the URL (?recipe=<slug>) on desktop, so drawer links are shareable
-  useEffect(() => {
-    const slug = searchParams.get("recipe");
-    if (!slug || !window.matchMedia("(min-width: 768px)").matches) return;
-    const match = recipes.find((r) => r.slug === slug);
-    if (match) queueMicrotask(() => void openRecipe(match.id));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  function withRecipeParam(slug: string | null) {
-    const params = new URLSearchParams(serializeFilters(filters));
-    if (slug) params.set("recipe", slug);
-    const qs = params.toString();
-    return qs ? `${pathname}?${qs}` : pathname;
-  }
-
-  async function handleOpenDrawer(id: string) {
-    if (selectedId === id) {
-      closeDrawer();
-      return;
-    }
-    const slug = recipes.find((r) => r.id === id)?.slug ?? null;
-    router.replace(withRecipeParam(slug), { scroll: false });
-    await openRecipe(id);
-  }
-
-  function closeDrawer() {
-    setSelectedId(null);
-    setSelectedRecipe(null);
-    router.replace(withRecipeParam(null), { scroll: false });
   }
 
   const newRecipeButton = (
@@ -179,24 +130,12 @@ export function AdminRecipesClient({ recipes }: AdminRecipesClientProps) {
           ) : (
             <ul className="-mx-2 mt-1 grid gap-x-3 gap-y-0.5 md:mx-0 md:grid-cols-2 md:gap-3 xl:grid-cols-3">
               {filtered.map((recipe) => (
-                <RecipeRow
-                  key={recipe.id}
-                  recipe={recipe}
-                  selected={selectedId === recipe.id}
-                  onOpenDrawer={handleOpenDrawer}
-                />
+                <RecipeRow key={recipe.id} recipe={recipe} />
               ))}
             </ul>
           )}
         </>
       )}
-
-      <RecipeViewDrawer
-        open={!!selectedId}
-        recipe={selectedRecipe}
-        loading={loadingDrawer}
-        onClose={closeDrawer}
-      />
     </div>
   );
 }

@@ -16,10 +16,10 @@ test.describe("Recipe edit form", () => {
     page: import("@playwright/test").Page
   ) {
     await page.goto("/recipes");
-    // Desktop: clicking a list row opens the drawer; follow its Edit link.
+    // A list row opens the recipe page; follow its Edit link.
     // Use a known seeded recipe (has prep time + ingredients) rather than list order.
     await page.getByRole("link", { name: /Gâteau au Chocolat/i }).first().click();
-    const editLink = page.getByRole("link", { name: "Edit" });
+    const editLink = page.getByRole("link", { name: "Edit recipe" });
     await expect(editLink).toBeVisible({ timeout: 15_000 });
     await editLink.click();
     await page.waitForURL(/\/recipes\/[^/]+\/edit$/);

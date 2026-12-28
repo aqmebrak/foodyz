@@ -1,7 +1,7 @@
-import type { getRecipeForAdmin } from "@/actions/recipe";
+import type { getRecipeForAdminBySlug } from "@/actions/recipe";
 import type { RecipeFormValues } from "@/lib/validations/recipe";
 
-type SelectedRecipe = NonNullable<Awaited<ReturnType<typeof getRecipeForAdmin>>>;
+type SelectedRecipe = NonNullable<Awaited<ReturnType<typeof getRecipeForAdminBySlug>>>;
 
 export const difficultyOptions = [
   { value: "EASY", label: "Easy" },

@@ -291,7 +291,7 @@ export function IngredientsClient({ ingredients }: IngredientsClientProps) {
                           {ingredient.recipes.map(({ recipe }) => (
                             <li key={recipe.id}>
                               <Link
-                                href={`/recipes?recipe=${recipe.slug}`}
+                                href={`/recipes/${recipe.slug}`}
                                 className="text-sm text-emerald-700 hover:text-emerald-900 hover:underline"
                               >
                                 {recipe.title}

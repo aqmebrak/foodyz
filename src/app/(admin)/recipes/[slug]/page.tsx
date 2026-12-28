@@ -8,6 +8,7 @@ import type { Difficulty } from "@prisma/client";
 import { getRecipeBySlug } from "@/actions/recipe";
 import { BackButton } from "@/components/recipes/BackButton";
 import { RecipeClientContent } from "@/components/recipes/RecipeClientContent";
+import { ShareButton } from "@/components/recipes/ShareButton";
 import { auth } from "@/lib/auth";
 import { getUsableStock } from "@/lib/inventory";
 import { splitSteps, stripStepNumber } from "@/lib/steps";
@@ -107,6 +108,12 @@ export default async function RecipePage({
             </Link>
           )}
         </div>
+
+        {recipe.published && (
+          <div className="mb-3">
+            <ShareButton slug={recipe.slug} />
+          </div>
+        )}
 
         {recipe.description && (
           <p className="mb-4 text-base leading-relaxed text-ink/80">{recipe.description}</p>
