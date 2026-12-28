@@ -3,6 +3,7 @@
 import { ChevronLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 
+import { hasNavigatedInApp } from "@/components/shared/NavigationTracker";
 import { cn } from "@/lib/utils";
 
 interface BackButtonProps {
@@ -20,7 +21,7 @@ export function BackButton({ className }: BackButtonProps) {
     } catch {
       // malformed referrer
     }
-    if (window.history.length > 1 && sameOrigin) router.back();
+    if (window.history.length > 1 && (sameOrigin || hasNavigatedInApp())) router.back();
     else router.push("/recipes");
   }
 

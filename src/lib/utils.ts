@@ -26,7 +26,23 @@ export function slugify(str: string): string {
  */
 /** Strips diacritics and lowercases for accent-insensitive comparisons. */
 export function normalizeStr(str: string): string {
-  return str.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  // NFD leaves ligatures whole: "œuf" must be found by typing "oeuf".
+  return str.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae");
+}
+
+/** Accent- and case-insensitive "contains" across fields; a blank query matches. */
+export function matchesQuery(query: string, ...fields: string[]): boolean {
+  const q = normalizeStr(query.trim());
+  return !q || fields.some((f) => normalizeStr(f).includes(q));
+}
+
+/** What the no-photo recipe tile shows; null when the time is unknown. */
+export function timeTile(minutes: number): { value: string; unit: string } | null {
+  if (minutes <= 0) return null;
+  if (minutes < 60) return { value: String(minutes), unit: "min" };
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return m === 0 ? { value: String(h), unit: "h" } : { value: `${h}h${String(m).padStart(2, "0")}`, unit: "" };
 }
 
 export function formatDuration(minutes: number): string {

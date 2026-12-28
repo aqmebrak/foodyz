@@ -42,17 +42,39 @@ test.describe("Desktop sidebar", () => {
     ).not.toHaveAttribute("aria-current", "page");
   });
 
-  test("Recipes is not highlighted on the new-recipe page", async ({ page }) => {
+  test("Recipes stays highlighted on the new-recipe page", async ({ page }) => {
     await page.goto("/recipes/new");
     const main = page.getByRole("navigation", { name: "Main" });
-    await expect(main.getByRole("link", { name: "Recipes", exact: true })).not.toHaveAttribute("aria-current", "page");
+    await expect(main.getByRole("link", { name: "Recipes", exact: true })).toHaveAttribute("aria-current", "page");
   });
 });
 
-test("mobile More sheet links to the shop editing view", async ({ page }) => {
-  test.skip((page.viewportSize()?.width ?? 1280) >= 768, "mobile-only");
-  await page.goto("/recipes");
-  await page.getByRole("button", { name: "More" }).click();
-  await page.getByRole("link", { name: "Flan shops" }).click();
-  await expect(page).toHaveURL(/\/flans\/shops$/);
+test.describe("Phone navigation", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("has four tabs and no global add button", async ({ page }) => {
+    await page.goto("/recipes");
+    const main = page.getByRole("navigation", { name: "Main" });
+    for (const name of ["Recipes", "Inventory", "Flans"]) {
+      await expect(main.getByRole("link", { name, exact: true })).toBeVisible();
+    }
+    await expect(main.getByRole("button", { name: "More" })).toBeVisible();
+    await expect(main.getByRole("link", { name: "New recipe" })).toHaveCount(0);
+  });
+
+  test("adds a recipe from the Recipes header", async ({ page }) => {
+    await page.goto("/recipes");
+    await page.getByRole("link", { name: "New recipe" }).click();
+    await expect(page).toHaveURL(/\/recipes\/new$/);
+    await expect(
+      page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Recipes", exact: true }),
+    ).toHaveAttribute("aria-current", "page");
+  });
+
+  test("More sheet links to the shop editing view", async ({ page }) => {
+    await page.goto("/recipes");
+    await page.getByRole("button", { name: "More" }).click();
+    await page.getByRole("link", { name: "Flan shops" }).click();
+    await expect(page).toHaveURL(/\/flans\/shops$/);
+  });
 });

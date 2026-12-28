@@ -176,3 +176,42 @@ test.describe("Units", () => {
     await deleteRow(page, dup);
   });
 });
+
+test.describe("Lists on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("ingredients can be searched and their switch is reachable", async ({ page }) => {
+    await page.goto("/ingredients");
+    await expect(page.getByRole("columnheader", { name: "Slug" })).toHaveCount(0);
+
+    await page.getByRole("searchbox", { name: "Search ingredients" }).fill("farin");
+    await expect(row(page, "farine")).toHaveCount(1);
+    await expect(row(page, "chocolat")).toHaveCount(0);
+
+    const toggle = page.getByRole("switch", { name: "Always have farine" });
+    const box = (await toggle.boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(390);
+
+    await page.getByRole("searchbox", { name: "Search ingredients" }).fill("zzzz");
+    await expect(page.getByText("Nothing matches.")).toBeVisible();
+  });
+
+  test("an item created while searching is shown", async ({ page }) => {
+    const name = `${prefix} Created ${runId}`;
+    await page.goto("/tags");
+    await page.getByRole("searchbox", { name: "Search tags" }).fill("zzzz");
+    await page.getByRole("button", { name: "New tag" }).click();
+    await page.getByLabel("Name").fill(name);
+    await submitAndWait(page, "Create tag");
+    await expect(row(page, name)).toBeVisible();
+    await deleteRow(page, name);
+  });
+
+  for (const [path, label] of [["/units", "Search units"], ["/tags", "Search tags"]]) {
+    test(`${path} can be searched`, async ({ page }) => {
+      await page.goto(path);
+      await page.getByRole("searchbox", { name: label }).fill("zzzz");
+      await expect(page.getByText("Nothing matches.")).toBeVisible();
+    });
+  }
+});

@@ -58,19 +58,6 @@ export async function getAllRecipesAdmin() {
   });
 }
 
-export async function getRecipeForAdmin(id: string) {
-  return db.recipe.findUnique({
-    where: { id },
-    include: {
-      ingredients: {
-        include: { ingredient: true, unit: true },
-        orderBy: { order: "asc" },
-      },
-      tags: { include: { tag: true } },
-    },
-  });
-}
-
 export async function getAllIngredients() {
   return db.ingredient.findMany({
     orderBy: [{ recipes: { _count: "desc" } }, { name: "asc" }],

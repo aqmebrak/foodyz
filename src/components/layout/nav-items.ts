@@ -26,7 +26,5 @@ export const adminNav: NavItem[] = [
 ];
 
 export function isNavActive(pathname: string, { href, exact }: NavItem): boolean {
-  // "/recipes" must not stay highlighted on "/recipes/new" (a separate screen).
-  if (href === "/recipes" && pathname === "/recipes/new") return false;
   return exact ? pathname === href : pathname === href || pathname.startsWith(href + "/");
 }

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { BottomTabBar } from "@/components/layout/BottomTabBar";
 import { FlagToast } from "@/components/shared/FlagToast";
+import { NavigationTracker } from "@/components/shared/NavigationTracker";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +17,7 @@ export default function AdminLayout({
       <AdminSidebar />
       <main className="min-w-0 flex-1 pb-[var(--tabbar-h)] md:pb-0">{children}</main>
       <BottomTabBar />
+      <NavigationTracker />
       <Suspense>
         <FlagToast />
       </Suspense>
