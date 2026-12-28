@@ -6,6 +6,11 @@ export function splitSteps(instructions: string): string[] {
     .filter(Boolean);
 }
 
+/** For display: the app numbers steps itself, many stored ones start with their own "1." */
+export function stripStepNumber(step: string): string {
+  return step.replace(/^\d{1,2}[.)]\s+/, "");
+}
+
 export function joinSteps(steps: string[]): string {
   return steps
     .map((s) => s.trim())

@@ -10,7 +10,7 @@ import { BackButton } from "@/components/recipes/BackButton";
 import { RecipeClientContent } from "@/components/recipes/RecipeClientContent";
 import { auth } from "@/lib/auth";
 import { getUsableStock } from "@/lib/inventory";
-import { splitSteps } from "@/lib/steps";
+import { splitSteps, stripStepNumber } from "@/lib/steps";
 import { formatDuration } from "@/lib/utils";
 
 const difficultyStyles: Record<Difficulty, string> = {
@@ -48,7 +48,7 @@ export default async function RecipePage({
   const [recipe, session, stock] = await Promise.all([getRecipeBySlug(slug), auth(), getUsableStock()]);
   if (!recipe) notFound();
 
-  const steps = splitSteps(recipe.instructions);
+  const steps = splitSteps(recipe.instructions).map(stripStepNumber);
 
   const totalTime = recipe.prepTime + recipe.cookTime;
 

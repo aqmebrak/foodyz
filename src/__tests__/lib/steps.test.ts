@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { joinSteps, pasteIntoSteps, splitSteps } from "@/lib/steps";
+import { joinSteps, pasteIntoSteps, splitSteps, stripStepNumber } from "@/lib/steps";
 
 describe("splitSteps", () => {
   it("splits on blank lines, trims, drops empties", () => {
@@ -46,5 +46,16 @@ describe("pasteIntoSteps", () => {
       steps: ["1", "2", "3", "z"],
       focusIndex: 2,
     });
+  });
+});
+
+describe("stripStepNumber", () => {
+  it("drops a leading list number", () => {
+    expect(stripStepNumber("1. Rincer")).toBe("Rincer");
+    expect(stripStepNumber("12) Servir")).toBe("Servir");
+  });
+
+  it("keeps quantities and lone numbers", () => {
+    for (const s of ["1.5 L d’eau", "200 g de farine", "3."]) expect(stripStepNumber(s)).toBe(s);
   });
 });
