@@ -82,6 +82,9 @@ export default async function RecipePage({
           >
             {difficultyLabels[recipe.difficulty]}
           </span>
+          {!recipe.published && (
+            <span className="rounded-full bg-caramel-tint px-2.5 py-1 text-xs font-semibold text-caramel">Draft</span>
+          )}
           {recipe.tags.map(({ tag }) => (
             <Link
               key={tag.slug}

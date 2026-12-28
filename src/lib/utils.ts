@@ -26,7 +26,8 @@ export function slugify(str: string): string {
  */
 /** Strips diacritics and lowercases for accent-insensitive comparisons. */
 export function normalizeStr(str: string): string {
-  return str.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  // NFD leaves ligatures whole: "œuf" must be found by typing "oeuf".
+  return str.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae");
 }
 
 /** Accent- and case-insensitive "contains" across fields; a blank query matches. */

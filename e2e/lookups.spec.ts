@@ -196,6 +196,17 @@ test.describe("Lists on a phone", () => {
     await expect(page.getByText("Nothing matches.")).toBeVisible();
   });
 
+  test("an item created while searching is shown", async ({ page }) => {
+    const name = `${prefix} Created ${runId}`;
+    await page.goto("/tags");
+    await page.getByRole("searchbox", { name: "Search tags" }).fill("zzzz");
+    await page.getByRole("button", { name: "New tag" }).click();
+    await page.getByLabel("Name").fill(name);
+    await submitAndWait(page, "Create tag");
+    await expect(row(page, name)).toBeVisible();
+    await deleteRow(page, name);
+  });
+
   for (const [path, label] of [["/units", "Search units"], ["/tags", "Search tags"]]) {
     test(`${path} can be searched`, async ({ page }) => {
       await page.goto(path);

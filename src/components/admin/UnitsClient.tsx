@@ -126,7 +126,10 @@ export function UnitsClient({ units }: UnitsClientProps) {
 
   async function handleCreate(data: UnitFormValues) {
     const result = await createUnit(data);
-    if (!result?.error) setShowCreate(false);
+    if (!result?.error) {
+      setShowCreate(false);
+      setQuery(""); // the new row must not be hidden by the search
+    }
     return result;
   }
 

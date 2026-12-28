@@ -169,7 +169,10 @@ export function IngredientsClient({ ingredients }: IngredientsClientProps) {
 
   async function handleCreate(data: IngredientFormValues) {
     const result = await createIngredient(data);
-    if (!result?.error) setShowCreate(false);
+    if (!result?.error) {
+      setShowCreate(false);
+      setQuery(""); // the new row must not be hidden by the search
+    }
     return result;
   }
 

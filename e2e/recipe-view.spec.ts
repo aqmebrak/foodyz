@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { createRecipeViaUi } from "./helpers";
+
 test.describe("Recipe view", () => {
   test("an old drawer link opens the recipe page", async ({ page }) => {
     await page.goto("/recipes");
@@ -20,5 +22,16 @@ test.describe("Recipe view", () => {
     await page.getByRole("button", { name: "Share" }).click();
     await expect(page.getByText("Link copied")).toBeVisible();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(page.url());
+  });
+
+  test("an unpublished recipe says it is a draft", async ({ page }) => {
+    const slug = await createRecipeViaUi(page, `E2E Draft ${Date.now()}`);
+    await expect(page.getByRole("article").getByText("Draft", { exact: true })).toBeVisible();
+
+    // cleanup
+    await page.goto(`/recipes/${slug}/edit`);
+    await page.getByRole("button", { name: "Delete recipe" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+    await page.waitForURL(/\/recipes(\?deleted=1)?$/);
   });
 });

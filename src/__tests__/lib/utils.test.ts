@@ -257,6 +257,11 @@ describe("matchesQuery", () => {
     expect(matchesQuery("creme", "Crème fraîche")).toBe(true);
   });
 
+  it("treats œ and æ as two letters", () => {
+    expect(matchesQuery("oeuf", "Œuf")).toBe(true);
+    expect(matchesQuery("œuf", "oeufs frais")).toBe(true);
+  });
+
   it("matches everything when the query is blank", () => {
     expect(matchesQuery("  ", "x")).toBe(true);
   });
