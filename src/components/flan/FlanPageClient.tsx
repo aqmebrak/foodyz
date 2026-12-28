@@ -100,7 +100,7 @@ export function FlanPageClient({ flans, locations = [], readOnly = false }: Flan
       </div>
 
       {/* Overlays: title card + filters */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col gap-2 pt-[calc(env(safe-area-inset-top)+12px)] md:right-[360px]">
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col gap-2 pt-[calc(env(safe-area-inset-top)+12px)] md:right-[300px] lg:right-[360px]">
         <div className="pointer-events-auto mx-4 w-fit rounded-xl bg-card/95 px-3 py-2 shadow-md backdrop-blur">
           <h1 className="font-display text-base font-semibold leading-tight text-ink">
             🍮 Flan tour · Lyon
@@ -118,7 +118,7 @@ export function FlanPageClient({ flans, locations = [], readOnly = false }: Flan
           <div
             id="flan-fab-slot"
             className={cn(
-              "pointer-events-none absolute right-4 z-20 transition-[bottom] duration-200 motion-reduce:transition-none md:bottom-4 md:right-[376px]",
+              "pointer-events-none absolute right-4 z-20 transition-[bottom] duration-200 motion-reduce:transition-none md:bottom-4 md:right-[316px] lg:right-[376px]",
               mobileSheet && snapIndex >= 2 && "hidden",
             )}
             style={fabBottom !== null ? { bottom: fabBottom } : undefined}
@@ -139,7 +139,7 @@ export function FlanPageClient({ flans, locations = [], readOnly = false }: Flan
       )}
 
       {/* Desktop: side panel */}
-      <aside className="hidden w-[360px] shrink-0 flex-col border-l border-steam bg-card md:flex">
+      <aside className="hidden w-[300px] shrink-0 lg:w-[360px] flex-col border-l border-steam bg-card md:flex">
         <div className="shrink-0 border-b border-steam px-4 py-3">
           <p className="text-sm font-medium text-ink">{summary}</p>
         </div>

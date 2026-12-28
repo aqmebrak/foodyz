@@ -15,8 +15,10 @@ async function signOutAndClearCaches() {
   await logoutAction();
 }
 
+const labelClass = "md:sr-only lg:not-sr-only";
+
 const linkClass =
-  "flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-basil";
+  "flex min-h-11 items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium md:justify-center lg:justify-start transition-colors outline-none focus-visible:ring-2 focus-visible:ring-basil";
 
 function NavLink({ item, pathname, indent }: { item: NavItem; pathname: string; indent?: boolean }) {
   const active = isNavActive(pathname, item);
@@ -25,14 +27,15 @@ function NavLink({ item, pathname, indent }: { item: NavItem; pathname: string; 
     <Link
       href={item.href}
       aria-current={active ? "page" : undefined}
+      title={item.label}
       className={cn(
         linkClass,
-        indent && "pl-4",
+        indent && "lg:pl-4",
         active ? "bg-basil text-on-basil" : "text-ink/70 hover:bg-basil/10 hover:text-ink",
       )}
     >
       <Icon className="w-4 h-4 shrink-0" />
-      {item.label}
+      <span className={labelClass}>{item.label}</span>
     </Link>
   );
 }
@@ -46,10 +49,10 @@ function SidebarNav() {
 
   return (
     <>
-      <div className="px-5 py-5 border-b border-steam">
+      <div className="flex px-5 py-5 border-b border-steam md:justify-center lg:justify-start">
         <Link href="/recipes" className="flex items-center gap-2.5">
           <UtensilsCrossed className="w-5 h-5 text-basil" />
-          <span className="font-bold text-ink text-base tracking-tight">Foodyz</span>
+          <span className={cn("font-bold text-ink text-base tracking-tight", labelClass)}>Foodyz</span>
         </Link>
       </div>
 
@@ -65,6 +68,7 @@ function SidebarNav() {
           aria-expanded={adminOpen}
           aria-controls="sidebar-admin-menu"
           onClick={() => setUserOpen(!adminOpen)}
+          title="Admin"
           className={cn(
             linkClass,
             "w-full cursor-pointer text-ink/70 hover:bg-basil/10 hover:text-ink",
@@ -72,9 +76,9 @@ function SidebarNav() {
           )}
         >
           <Settings className="w-4 h-4 shrink-0" />
-          <span className="flex-1 text-left">Admin</span>
+          <span className={cn("flex-1 text-left", labelClass)}>Admin</span>
           <ChevronDown
-            className={cn("w-4 h-4 shrink-0 transition-transform", adminOpen && "rotate-180")}
+            className={cn("w-4 h-4 shrink-0 transition-transform md:hidden lg:block", adminOpen && "rotate-180")}
           />
         </button>
         {adminOpen && (
@@ -87,13 +91,14 @@ function SidebarNav() {
         <form action={signOutAndClearCaches}>
           <button
             type="submit"
+            title="Sign out"
             className={cn(
               linkClass,
               "w-full cursor-pointer text-ink/70 hover:bg-basil/10 hover:text-ink",
             )}
           >
             <LogOut className="w-4 h-4 shrink-0" />
-            Sign out
+            <span className={labelClass}>Sign out</span>
           </button>
         </form>
       </div>
@@ -103,7 +108,7 @@ function SidebarNav() {
 
 export function AdminSidebar() {
   return (
-    <aside className="hidden md:flex w-56 h-screen sticky top-0 self-start overflow-y-auto bg-panel flex-col shrink-0">
+    <aside className="hidden md:flex md:w-[76px] lg:w-56 h-screen sticky top-0 self-start overflow-y-auto bg-panel flex-col shrink-0">
       <SidebarNav />
     </aside>
   );

@@ -78,3 +78,19 @@ test.describe("Phone navigation", () => {
     await expect(page).toHaveURL(/\/flans\/shops$/);
   });
 });
+
+test.describe("Tablet layout", () => {
+  test.use({ viewport: { width: 820, height: 1180 } });
+
+  test("uses an icon rail so the flan map keeps its room", async ({ page }) => {
+    await page.goto("/flan");
+    const main = page.getByRole("navigation", { name: "Main" });
+    for (const name of ["Recipes", "Inventory", "Flan map"]) {
+      await expect(main.getByRole("link", { name })).toBeVisible();
+    }
+    await expect(page.getByRole("button", { name: "Admin" })).toBeVisible();
+    expect((await main.boundingBox())!.width).toBeLessThan(90);
+    await expect(page.locator(".leaflet-container")).toBeVisible();
+    expect((await page.locator(".leaflet-container").boundingBox())!.width).toBeGreaterThanOrEqual(400);
+  });
+});
