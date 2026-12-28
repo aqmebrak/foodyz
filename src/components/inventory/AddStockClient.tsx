@@ -262,7 +262,7 @@ function StockForm({ target, today, ingredients, onIngredientCreated, onDone }: 
           {known && (
             <div className="min-w-0">
               <h2 className="text-lg font-semibold leading-snug text-ink">{known.name}</h2>
-              <p className="text-sm text-ink/60">
+              <p className="text-sm text-muted-foreground">
                 {[known.brand, known.packSize !== null ? formatAmount(known.packSize, known.baseUnit) : null]
                   .filter(Boolean)
                   .join(" · ")}

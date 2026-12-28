@@ -19,7 +19,7 @@ export function FlanDetail({ flan, onBack }: FlanDetailProps) {
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-basil hover:bg-enamel"
+          className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-basil hover:bg-basil-tint"
         >
           <ArrowLeft className="size-4" />
           All flans
@@ -44,19 +44,19 @@ export function FlanDetail({ flan, onBack }: FlanDetailProps) {
         )}
 
         <h2 className="mt-3 font-display text-xl font-semibold text-ink max-md:sr-only">{flan.name}</h2>
-        <p className="mt-0.5 text-base text-ink/60">{flan.location.name}</p>
+        <p className="mt-0.5 text-base text-muted-foreground">{flan.location.name}</p>
 
         {flan.tried ? (
           <div className="mt-2 flex items-center gap-2">
             <FlanStars rating={flan.rating} className="text-xl" />
-            <span className="text-sm tabular-nums text-ink/60">{flan.rating}/5</span>
+            <span className="text-sm tabular-nums text-muted-foreground">{flan.rating}/5</span>
           </div>
         ) : (
-          <p className="mt-2 text-sm text-ink/60">Not tried yet</p>
+          <p className="mt-2 text-sm text-muted-foreground">Not tried yet</p>
         )}
 
         {flan.triedAt && (
-          <p className="mt-2 text-sm text-ink/60">
+          <p className="mt-2 text-sm text-muted-foreground">
             Tried on{" "}
             {new Date(flan.triedAt).toLocaleDateString("fr-FR", {
               day: "numeric",
@@ -73,7 +73,7 @@ export function FlanDetail({ flan, onBack }: FlanDetailProps) {
         )}
 
         {!parseGoogleMapsUrl(flan.location.mapsUrl) && (
-          <p className="mt-4 text-sm text-ink/60">No map location — open in Google Maps</p>
+          <p className="mt-4 text-sm text-muted-foreground">No map location — open in Google Maps</p>
         )}
 
         <a

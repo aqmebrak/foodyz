@@ -57,11 +57,11 @@ export function InventoryClient({ items, ingredients, today, incomplete }: Inven
       <div className="flex items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-3xl font-semibold text-ink">Inventory</h1>
-          <p className="mt-0.5 text-sm text-ink/60">{`${items.length} ${items.length === 1 ? "pack" : "packs"} at home`}</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">{`${items.length} ${items.length === 1 ? "pack" : "packs"} at home`}</p>
         </div>
         <Link
           href="/inventory/add"
-          className="flex h-12 shrink-0 items-center gap-2 rounded-full bg-basil px-5 text-base font-semibold text-on-basil hover:bg-basil/90"
+          className="flex h-12 shrink-0 items-center gap-2 rounded-lg bg-basil px-5 text-base font-semibold text-on-basil hover:bg-basil/90"
         >
           <ScanBarcode className="size-5" />
           Add food
@@ -76,7 +76,7 @@ export function InventoryClient({ items, ingredients, today, incomplete }: Inven
           <p className="mt-1 text-base text-ink/70">Scan what is in your fridge, freezer and cupboards.</p>
           <Link
             href="/inventory/import"
-            className="mt-4 inline-flex h-12 items-center rounded-full border border-steam bg-card px-5 text-base font-medium text-ink hover:bg-steam/50"
+            className="mt-4 inline-flex h-12 items-center rounded-lg border border-control bg-card px-5 text-base font-medium text-ink hover:bg-steam/50"
           >
             Import a Carrefour Drive invoice
           </Link>
@@ -84,14 +84,14 @@ export function InventoryClient({ items, ingredients, today, incomplete }: Inven
       ) : (
         <>
           <div className="relative mt-4">
-            <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-ink/50" />
+            <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search your food"
               aria-label="Search your food"
-              className="h-12 w-full rounded-full border border-steam bg-card pl-12 pr-4 text-base text-ink outline-none placeholder:text-ink/50 focus-visible:border-basil focus-visible:ring-[3px] focus-visible:ring-basil/30"
+              className="h-12 w-full rounded-lg border border-control bg-card pl-12 pr-4 text-base text-ink outline-none placeholder:text-muted-foreground focus-visible:border-basil focus-visible:ring-[3px] focus-visible:ring-basil/30"
             />
           </div>
           <div className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
@@ -103,7 +103,7 @@ export function InventoryClient({ items, ingredients, today, incomplete }: Inven
                 onClick={() => setFilter(f.value)}
                 className={cn(
                   "h-11 shrink-0 cursor-pointer rounded-full border px-4 text-sm font-medium",
-                  active === f.value ? "border-basil bg-basil text-on-basil" : "border-steam bg-card text-ink",
+                  active === f.value ? "border-basil bg-basil text-on-basil" : "border-control bg-card text-ink",
                 )}
               >
                 {f.label}
@@ -131,7 +131,7 @@ export function InventoryClient({ items, ingredients, today, incomplete }: Inven
                       <ProductThumb name={item.product.name} imageUrl={item.product.imageUrl} />
                       <span className="min-w-0 flex-1">
                         <span className="line-clamp-2 text-base font-medium leading-snug text-ink">{item.product.name}</span>
-                        <span className="mt-0.5 flex items-center gap-1.5 text-sm text-ink/60">
+                        <span className="mt-0.5 flex items-center gap-1.5 text-sm text-muted-foreground">
                           {`${formatStock(item.remaining, item.product)} · ${LOCATION_LABEL[item.location]}`}
                           {!item.product.ingredientId && (
                             <Link2Off role="img" aria-label="Not linked to a recipe ingredient" className="size-3.5" />

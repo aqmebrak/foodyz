@@ -85,7 +85,7 @@ export function PhotoSection({
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-steam bg-card text-ink/60 transition-colors hover:bg-enamel focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-basil"
+          className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-control bg-card text-muted-foreground transition-colors hover:bg-basil-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-basil"
         >
           <Camera className="size-8" />
           <span className="text-base font-medium">Add a photo</span>

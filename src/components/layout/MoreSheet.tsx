@@ -23,7 +23,7 @@ async function signOutAndClearCaches() {
 }
 
 const rowClass =
-  "flex min-h-12 w-full items-center gap-3 rounded-md px-3 text-base text-ink hover:bg-enamel focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-basil";
+  "flex min-h-12 w-full items-center gap-3 rounded-md px-3 text-base text-ink hover:bg-basil-tint focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-basil";
 
 interface MoreSheetProps {
   itemClass: string;
@@ -38,7 +38,7 @@ export function MoreSheet({ itemClass }: MoreSheetProps) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={cn(itemClass, "text-ink/60")}
+        className={cn(itemClass, "text-muted-foreground")}
       >
         <MoreHorizontal className="size-6" />
         More
@@ -59,7 +59,7 @@ export function MoreSheet({ itemClass }: MoreSheetProps) {
                 onClick={() => setOpen(false)}
                 className={rowClass}
               >
-                <Icon className="size-5 text-ink/60" />
+                <Icon className="size-5 text-muted-foreground" />
                 {label}
               </Link>
             ))}
@@ -72,22 +72,22 @@ export function MoreSheet({ itemClass }: MoreSheetProps) {
                 }}
                 className={rowClass}
               >
-                <Download className="size-5 text-ink/60" />
+                <Download className="size-5 text-muted-foreground" />
                 Install app
               </button>
             )}
             {mode === "ios-hint" && (
               <div className="flex min-h-12 items-center gap-3 px-3 text-sm text-ink/70">
-                <Download className="size-5 shrink-0 text-ink/60" />
+                <Download className="size-5 shrink-0 text-muted-foreground" />
                 <p className="flex-1">Install: tap Share, then Add to Home Screen.</p>
-                <button type="button" onClick={dismiss} aria-label="Dismiss install hint" className="rounded-md p-2 hover:bg-enamel">
+                <button type="button" onClick={dismiss} aria-label="Dismiss install hint" className="rounded-md p-2 hover:bg-basil-tint">
                   <X className="size-4" />
                 </button>
               </div>
             )}
             <form action={signOutAndClearCaches}>
               <button type="submit" className={rowClass}>
-                <LogOut className="size-5 text-ink/60" />
+                <LogOut className="size-5 text-muted-foreground" />
                 Sign out
               </button>
             </form>

@@ -216,7 +216,7 @@ function QuickLogForm({ locations, onClose, onBusyChange }: QuickLogFormProps) {
   }
 
   const fieldClass =
-    "w-full rounded-lg border border-steam bg-card px-3 text-base text-ink placeholder:text-ink/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-basil";
+    "w-full rounded-lg border border-control bg-card px-3 text-base text-ink placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-basil";
   const labelClass = "mb-1.5 block text-sm font-medium text-ink";
 
   return (
@@ -258,7 +258,7 @@ function QuickLogForm({ locations, onClose, onBusyChange }: QuickLogFormProps) {
                       type="button"
                       disabled={saving}
                       onClick={() => fileRef.current?.click()}
-                      className="h-11 flex-1 cursor-pointer rounded-lg border border-steam bg-card text-base font-medium text-ink"
+                      className="h-11 flex-1 cursor-pointer rounded-lg border border-control bg-card text-base font-medium text-ink"
                     >
                       Change photo
                     </button>
@@ -266,7 +266,7 @@ function QuickLogForm({ locations, onClose, onBusyChange }: QuickLogFormProps) {
                       type="button"
                       disabled={saving}
                       onClick={removePhoto}
-                      className="h-11 flex-1 cursor-pointer rounded-lg border border-steam bg-card text-base font-medium text-paprika"
+                      className="h-11 flex-1 cursor-pointer rounded-lg border border-control bg-card text-base font-medium text-paprika"
                     >
                       Remove
                     </button>
@@ -276,7 +276,7 @@ function QuickLogForm({ locations, onClose, onBusyChange }: QuickLogFormProps) {
                 <button
                   type="button"
                   onClick={() => fileRef.current?.click()}
-                  className="flex h-36 w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-steam bg-card text-ink/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-basil"
+                  className="flex h-36 w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-control bg-card text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-basil"
                 >
                   <Camera className="size-8" />
                   <span className="text-base font-medium">Add a photo</span>
@@ -296,7 +296,7 @@ function QuickLogForm({ locations, onClose, onBusyChange }: QuickLogFormProps) {
             <div>
               <span className={labelClass}>Where</span>
               {geo === "pending" && (
-                <p className="mb-2 flex items-center gap-1.5 text-sm text-ink/60" role="status">
+                <p className="mb-2 flex items-center gap-1.5 text-sm text-muted-foreground" role="status">
                   <Loader2 className="size-3.5 animate-spin" />
                   Finding nearby pâtisseries…
                 </p>

@@ -6,9 +6,9 @@ export default function InventoryLoading() {
       <span className="sr-only">Loading inventory</span>
       <div className="flex items-end justify-between">
         <Skeleton className="h-9 w-40" />
-        <Skeleton className="h-12 w-32 rounded-full" />
+        <Skeleton className="h-12 w-32 rounded-lg" />
       </div>
-      <Skeleton className="mt-4 h-12 w-full rounded-full" />
+      <Skeleton className="mt-4 h-12 w-full rounded-lg" />
       <div className="mt-6 space-y-2">
         {Array.from({ length: 6 }).map((_, i) => (
           <Skeleton key={i} className="h-16 w-full rounded-xl" />

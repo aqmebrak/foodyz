@@ -39,7 +39,7 @@ function PositionHint({ url }: { url: string }) {
   }
   if (isShortMapsUrl(trimmed)) {
     return (
-      <p className="text-sm text-ink/60" data-testid="shop-position">
+      <p className="text-sm text-muted-foreground" data-testid="shop-position">
         Short link: the position is read when you save.
       </p>
     );
@@ -90,7 +90,7 @@ function ShopCard({ shop }: { shop: Shop }) {
     <li data-testid="shop-row" className="rounded-lg border border-steam bg-card p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <h2 className="text-lg font-semibold text-ink">{saved.name}</h2>
-        <p className="text-sm text-ink/60">
+        <p className="text-sm text-muted-foreground">
           {shop.flans.length === 0
             ? "No flans yet"
             : `${shop.flans.length} flan${shop.flans.length !== 1 ? "s" : ""} · ${triedCount} tried`}
@@ -106,7 +106,7 @@ function ShopCard({ shop }: { shop: Shop }) {
                 "flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm",
                 flan.tried
                   ? "border-yolk/50 bg-yolk/15 text-ink"
-                  : "border-steam bg-enamel text-ink/60",
+                  : "border-steam bg-enamel text-muted-foreground",
               )}
             >
               {flan.tried && <Check className="size-3.5 text-basil" aria-hidden />}
@@ -202,7 +202,7 @@ export function ShopsClient({ shops }: ShopsClientProps) {
       </div>
 
       {shops.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-steam p-8 text-center text-ink/60">
+        <p className="rounded-lg border border-dashed border-steam p-8 text-center text-muted-foreground">
           No shops yet. Add one when you create a flan.
         </p>
       ) : (

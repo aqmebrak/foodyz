@@ -20,7 +20,7 @@ interface NumberStepperProps {
 }
 
 const buttonClass =
-  "flex size-11 shrink-0 items-center justify-center rounded-lg border border-steam bg-card text-ink transition-colors hover:bg-enamel active:bg-steam disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-basil";
+  "flex size-11 shrink-0 items-center justify-center rounded-lg border border-control bg-card text-ink transition-colors hover:bg-basil-tint active:bg-steam disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-basil";
 
 export function NumberStepper({
   id,
@@ -68,13 +68,13 @@ export function NumberStepper({
             onChange(digits === "" ? "" : Number(digits));
           }}
           className={cn(
-            "h-11 w-full rounded-lg border border-steam bg-card px-2 text-center text-base tabular-nums text-ink outline-none focus-visible:ring-2 focus-visible:ring-basil",
+            "h-11 w-full rounded-lg border border-control bg-card px-2 text-center text-base tabular-nums text-ink outline-none focus-visible:ring-2 focus-visible:ring-basil",
             suffix && "pr-9",
             "aria-invalid:border-paprika",
           )}
         />
         {suffix && (
-          <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-ink/50">
+          <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
             {suffix}
           </span>
         )}

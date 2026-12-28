@@ -178,7 +178,7 @@ export function CookMode({ steps, ingredients, formatQty, progress, timers, onCl
               : "motion-safe:slide-in-from-left-8",
           )}
         >
-          <p className="text-[clamp(22px,6.2vw,28px)] leading-[1.45]">{step}</p>
+          <p className="text-[clamp(26px,7.5vw,36px)] leading-[1.4]">{step}</p>
         </div>
       </div>
 
@@ -202,7 +202,7 @@ export function CookMode({ steps, ingredients, formatQty, progress, timers, onCl
       {/* Bottom: progress + nav */}
       <div className="px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
         <div
-          className="mb-3 flex gap-1"
+          className="mb-3 flex items-center gap-1"
           role="progressbar"
           aria-valuemin={1}
           aria-valuemax={steps.length}
@@ -214,7 +214,7 @@ export function CookMode({ steps, ingredients, formatQty, progress, timers, onCl
               key={i}
               className={cn(
                 "h-1.5 flex-1 rounded-full",
-                i === current ? "bg-yolk" : i < current || progress.checkedSteps.has(i) ? "bg-basil" : "bg-steam",
+                i === current ? "h-2.5 bg-caramel" : i < current || progress.checkedSteps.has(i) ? "bg-basil" : "bg-steam",
               )}
             />
           ))}
@@ -224,7 +224,7 @@ export function CookMode({ steps, ingredients, formatQty, progress, timers, onCl
             type="button"
             onClick={goPrev}
             disabled={current === 0}
-            className="flex h-14 flex-1 items-center justify-center gap-2 rounded-xl border-2 border-steam bg-card text-lg font-semibold disabled:opacity-40"
+            className="flex h-14 flex-1 items-center justify-center gap-2 rounded-lg border-2 border-control bg-card text-lg font-semibold disabled:opacity-40"
           >
             <ArrowLeft className="size-5" />
             Previous
@@ -233,7 +233,7 @@ export function CookMode({ steps, ingredients, formatQty, progress, timers, onCl
             ref={nextRef}
             type="button"
             onClick={goNext}
-            className="flex h-14 flex-[1.6] items-center justify-center gap-2 rounded-xl bg-basil text-lg font-bold text-on-basil active:bg-basil/80"
+            className="flex h-14 flex-[1.6] items-center justify-center gap-2 rounded-lg bg-basil text-lg font-bold text-on-basil active:bg-basil/80"
           >
             {current >= last ? (
               <>

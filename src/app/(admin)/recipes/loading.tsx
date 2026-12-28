@@ -11,7 +11,7 @@ export default function RecipesLoading() {
         </div>
         <Skeleton className="hidden h-10 w-32 md:block" />
       </div>
-      <Skeleton className="mt-4 h-12 w-full rounded-full" />
+      <Skeleton className="mt-4 h-12 w-full rounded-lg" />
       <div className="mt-3 flex gap-2 overflow-hidden">
         {Array.from({ length: 4 }).map((_, i) => (
           <Skeleton key={i} className="h-11 w-24 shrink-0 rounded-full" />

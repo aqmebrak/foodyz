@@ -67,7 +67,7 @@ export function IngredientChecklist({
               <span
                 className={cn(
                   "mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md border-2 transition-colors",
-                  isChecked ? "border-basil bg-basil text-on-basil" : "border-ink/30 bg-card",
+                  isChecked ? "border-basil bg-basil text-on-basil" : "border-control bg-card",
                 )}
               >
                 {isChecked && <Check className="size-4" strokeWidth={3} />}
@@ -80,10 +80,10 @@ export function IngredientChecklist({
               >
                 {quantity}
               </span>
-              <span className={cn("min-w-0 flex-1 text-base leading-snug text-ink", isChecked && "text-ink/40")}>
+              <span className={cn("min-w-0 flex-1 text-base leading-snug text-ink", isChecked && "text-muted-foreground")}>
                 <span className={cn(isChecked && "line-through")}>{item.ingredient.name}</span>
                 {item.notes && (
-                  <span className="block text-sm text-ink/60">{item.notes}</span>
+                  <span className="block text-sm text-muted-foreground">{item.notes}</span>
                 )}
                 <StockNote status={statuses?.get(item.ingredientId)} />
               </span>

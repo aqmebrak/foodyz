@@ -164,13 +164,13 @@ export const IngredientCombobox = forwardRef<
   }
 
   const optionClass =
-    "flex min-h-11 w-full items-center gap-2 px-3 py-2 text-base text-left text-ink cursor-pointer transition-colors hover:bg-enamel active:bg-steam";
+    "flex min-h-11 w-full items-center gap-2 px-3 py-2 text-base text-left text-ink cursor-pointer transition-colors hover:bg-basil-tint active:bg-steam";
 
   const panel = (
     <>
       <div className="border-b border-steam p-2">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink/40" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <input
             autoFocus
             value={query}
@@ -181,7 +181,7 @@ export const IngredientCombobox = forwardRef<
             placeholder="Search ingredients"
             aria-label="Search ingredients"
             autoComplete="off"
-            className="h-11 w-full rounded-lg border border-steam bg-card pl-9 pr-3 text-base text-ink outline-none focus-visible:ring-2 focus-visible:ring-basil"
+            className="h-11 w-full rounded-lg border border-control bg-card pl-9 pr-3 text-base text-ink outline-none focus-visible:ring-2 focus-visible:ring-basil"
           />
         </div>
       </div>
@@ -195,10 +195,10 @@ export const IngredientCombobox = forwardRef<
         )}
       >
         {filtered.length === 0 && !query && (
-          <p className="px-3 py-3 text-sm text-ink/60">No ingredients.</p>
+          <p className="px-3 py-3 text-sm text-muted-foreground">No ingredients.</p>
         )}
         {filtered.length === 0 && query && !creating && (
-          <p className="px-3 py-3 text-sm text-ink/60">
+          <p className="px-3 py-3 text-sm text-muted-foreground">
             No results for &ldquo;{query}&rdquo;.
           </p>
         )}
@@ -254,7 +254,7 @@ export const IngredientCombobox = forwardRef<
             aria-label="New ingredient name"
             autoCapitalize="none"
             autoCorrect="off"
-            className="h-11 w-full rounded-lg border border-steam bg-card px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-basil"
+            className="h-11 w-full rounded-lg border border-control bg-card px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-basil"
           />
           {createError && <p className="text-sm text-paprika">{createError}</p>}
           <div className="flex gap-2">
@@ -296,14 +296,14 @@ export const IngredientCombobox = forwardRef<
           setCreating(false);
         }}
         className={cn(
-          "flex h-11 w-full cursor-pointer items-center justify-between rounded-lg border border-steam bg-card px-3 text-base text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-basil data-[invalid]:border-paprika",
-          !selected && "text-ink/50",
+          "flex h-11 w-full cursor-pointer items-center justify-between rounded-lg border border-control bg-card px-3 text-base text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-basil data-[invalid]:border-paprika",
+          !selected && "text-muted-foreground",
         )}
       >
         <span className="truncate">
           {selected ? selected.name : "Choose ingredient"}
         </span>
-        <ChevronDown className="ml-2 size-4 shrink-0 text-ink/40" />
+        <ChevronDown className="ml-2 size-4 shrink-0 text-muted-foreground" />
       </button>
 
       {isMobile ? (
