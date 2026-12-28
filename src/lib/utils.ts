@@ -29,6 +29,12 @@ export function normalizeStr(str: string): string {
   return str.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 }
 
+/** Accent- and case-insensitive "contains" across fields; a blank query matches. */
+export function matchesQuery(query: string, ...fields: string[]): boolean {
+  const q = normalizeStr(query.trim());
+  return !q || fields.some((f) => normalizeStr(f).includes(q));
+}
+
 /** What the no-photo recipe tile shows; null when the time is unknown. */
 export function timeTile(minutes: number): { value: string; unit: string } | null {
   if (minutes <= 0) return null;

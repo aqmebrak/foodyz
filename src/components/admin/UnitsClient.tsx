@@ -8,6 +8,7 @@ import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 
 import { createUnit, deleteUnit,updateUnit } from "@/actions/unit";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
+import { ListSearch } from "@/components/admin/ListSearch";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -26,6 +27,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { cn, matchesQuery, unitLabel } from "@/lib/utils";
 import { type UnitFormValues,unitSchema } from "@/lib/validations/lookups";
 
 interface Unit {
@@ -69,7 +71,7 @@ function UnitForm({
     <Form {...form}>
       <form onSubmit={form.handleSubmit(handleSubmit)} className="flex flex-col gap-3">
         {serverError && (
-          <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">
+          <p className="text-sm text-paprika bg-paprika-tint border border-paprika/40 rounded px-3 py-2">
             {serverError}
           </p>
         )}
@@ -119,6 +121,8 @@ function UnitForm({
 export function UnitsClient({ units }: UnitsClientProps) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
+  const [query, setQuery] = useState("");
+  const shown = units.filter((item) => matchesQuery(query, item.name, item.abbreviation));
 
   async function handleCreate(data: UnitFormValues) {
     const result = await createUnit(data);
@@ -133,11 +137,11 @@ export function UnitsClient({ units }: UnitsClientProps) {
   }
 
   return (
-    <div className="p-6 sm:p-8 max-w-2xl">
+    <div className="px-4 py-5 md:p-8 max-w-2xl">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Units</h1>
-          <p className="text-sm text-gray-500 mt-0.5">{units.length} total</p>
+          <h1 className="font-display text-2xl font-bold text-ink">Units</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">{units.length} total</p>
         </div>
         <Button size="sm" className="max-md:h-11" onClick={() => setShowCreate(true)} disabled={showCreate}>
           <Plus className="w-4 h-4 mr-1.5" />
@@ -146,8 +150,8 @@ export function UnitsClient({ units }: UnitsClientProps) {
       </div>
 
       {showCreate && (
-        <div className="mb-6 p-4 border border-gray-200 rounded-lg bg-gray-50">
-          <h2 className="text-sm font-semibold text-gray-700 mb-3">New unit</h2>
+        <div className="mb-6 p-4 border border-steam rounded-lg bg-panel">
+          <h2 className="text-sm font-semibold text-ink mb-3">New unit</h2>
           <UnitForm
             submitLabel="Create unit"
             onSubmit={handleCreate}
@@ -157,27 +161,30 @@ export function UnitsClient({ units }: UnitsClientProps) {
       )}
 
       {units.length === 0 ? (
-        <div className="text-center py-20 text-gray-400">
+        <div className="text-center py-20 text-muted-foreground">
           <p className="text-lg">No units yet.</p>
           <p className="text-sm mt-1">Create your first unit to get started.</p>
         </div>
       ) : (
-        <div className="rounded-lg border border-gray-100 overflow-hidden">
+        <>
+        <ListSearch value={query} onChange={setQuery} label="Search units" />
+        {shown.length === 0 && <p className="py-12 text-center text-base text-muted-foreground">Nothing matches.</p>}
+        <div className={cn("rounded-lg border border-steam bg-card overflow-hidden", shown.length === 0 && "hidden")}>
           <Table>
             <TableHeader>
-              <TableRow className="bg-gray-50">
+              <TableRow className="bg-panel">
                 <TableHead>Name</TableHead>
                 <TableHead>Abbreviation</TableHead>
                 <TableHead className="w-24 text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {units.map((unit) => (
+              {shown.map((unit) => (
                 <Fragment key={unit.id}>
                   <TableRow>
                     <TableCell className="font-medium">{unit.name}</TableCell>
-                    <TableCell className="text-gray-500 text-sm font-mono">
-                      {unit.abbreviation}
+                    <TableCell className="text-muted-foreground text-sm">
+                      {unitLabel(unit) || "—"}
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-1">
@@ -197,13 +204,13 @@ export function UnitsClient({ units }: UnitsClientProps) {
                         </Button>
                         <ConfirmDialog
                           title="Delete unit?"
-                          description={`"${unit.name} (${unit.abbreviation})" will be permanently deleted.`}
+                          description={`"${unit.name}" will be permanently deleted.`}
                           action={deleteUnit.bind(null, unit.id)}
                           trigger={
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="max-md:size-11 text-gray-400 hover:text-red-500"
+                              className="max-md:size-11 text-muted-foreground hover:text-paprika"
                             >
                               <Trash2 className="w-4 h-4" />
                             </Button>
@@ -214,7 +221,7 @@ export function UnitsClient({ units }: UnitsClientProps) {
                   </TableRow>
                   {editingId === unit.id && (
                     <TableRow key={`${unit.id}-edit`}>
-                      <TableCell colSpan={3} className="bg-gray-50 p-4">
+                      <TableCell colSpan={3} className="bg-panel p-4">
                         <UnitForm
                           defaultValues={{
                             name: unit.name,
@@ -232,6 +239,7 @@ export function UnitsClient({ units }: UnitsClientProps) {
             </TableBody>
           </Table>
         </div>
+        </>
       )}
     </div>
   );

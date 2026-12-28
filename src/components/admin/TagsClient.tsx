@@ -9,6 +9,7 @@ import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 
 import { createTag, deleteTag, updateTag } from "@/actions/tag";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
+import { ListSearch } from "@/components/admin/ListSearch";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -27,6 +28,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { cn, matchesQuery } from "@/lib/utils";
 import { type TagFormValues, tagSchema } from "@/lib/validations/tag";
 
 interface Tag {
@@ -70,7 +72,7 @@ function TagForm({
     <Form {...form}>
       <form onSubmit={form.handleSubmit(handleSubmit)} className="flex flex-col gap-3">
         {serverError && (
-          <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">
+          <p className="text-sm text-paprika bg-paprika-tint border border-paprika/40 rounded px-3 py-2">
             {serverError}
           </p>
         )}
@@ -105,6 +107,8 @@ function TagForm({
 export function TagsClient({ tags }: TagsClientProps) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
+  const [query, setQuery] = useState("");
+  const shown = tags.filter((item) => matchesQuery(query, item.name));
 
   async function handleCreate(data: TagFormValues) {
     const result = await createTag(data);
@@ -119,11 +123,11 @@ export function TagsClient({ tags }: TagsClientProps) {
   }
 
   return (
-    <div className="p-6 sm:p-8 max-w-4xl">
+    <div className="px-4 py-5 md:p-8 max-w-4xl">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Tags</h1>
-          <p className="text-sm text-gray-500 mt-0.5">{tags.length} total</p>
+          <h1 className="font-display text-2xl font-bold text-ink">Tags</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">{tags.length} total</p>
         </div>
         <Button size="sm" className="max-md:h-11" onClick={() => setShowCreate(true)} disabled={showCreate}>
           <Plus className="w-4 h-4 mr-1.5" />
@@ -132,8 +136,8 @@ export function TagsClient({ tags }: TagsClientProps) {
       </div>
 
       {showCreate && (
-        <div className="mb-6 p-4 border border-gray-200 rounded-lg bg-gray-50">
-          <h2 className="text-sm font-semibold text-gray-700 mb-3">New tag</h2>
+        <div className="mb-6 p-4 border border-steam rounded-lg bg-panel">
+          <h2 className="text-sm font-semibold text-ink mb-3">New tag</h2>
           <TagForm
             submitLabel="Create tag"
             onSubmit={handleCreate}
@@ -143,26 +147,29 @@ export function TagsClient({ tags }: TagsClientProps) {
       )}
 
       {tags.length === 0 ? (
-        <div className="text-center py-20 text-gray-400">
+        <div className="text-center py-20 text-muted-foreground">
           <p className="text-lg">No tags yet.</p>
           <p className="text-sm mt-1">Create your first tag to get started.</p>
         </div>
       ) : (
-        <div className="rounded-lg border border-gray-100 overflow-hidden">
+        <>
+        <ListSearch value={query} onChange={setQuery} label="Search tags" />
+        {shown.length === 0 && <p className="py-12 text-center text-base text-muted-foreground">Nothing matches.</p>}
+        <div className={cn("rounded-lg border border-steam bg-card overflow-hidden", shown.length === 0 && "hidden")}>
           <Table>
             <TableHeader>
-              <TableRow className="bg-gray-50">
+              <TableRow className="bg-panel">
                 <TableHead>Name</TableHead>
                 <TableHead>Recipes</TableHead>
                 <TableHead className="w-24 text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {tags.map((tag) => (
+              {shown.map((tag) => (
                 <Fragment key={tag.id}>
                   <TableRow>
                     <TableCell className="font-medium">{tag.name}</TableCell>
-                    <TableCell className="text-gray-500 text-sm">{tag._count.recipes}</TableCell>
+                    <TableCell className="text-muted-foreground text-sm">{tag._count.recipes}</TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-1">
                         <Button
@@ -190,7 +197,7 @@ export function TagsClient({ tags }: TagsClientProps) {
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="max-md:size-11 text-gray-400 hover:text-red-500"
+                              className="max-md:size-11 text-muted-foreground hover:text-paprika"
                             >
                               <Trash2 className="w-4 h-4" />
                             </Button>
@@ -201,7 +208,7 @@ export function TagsClient({ tags }: TagsClientProps) {
                   </TableRow>
                   {editingId === tag.id && (
                     <TableRow key={`${tag.id}-edit`}>
-                      <TableCell colSpan={3} className="bg-gray-50 p-4">
+                      <TableCell colSpan={3} className="bg-panel p-4">
                         <TagForm
                           defaultValues={{ name: tag.name }}
                           submitLabel="Save changes"
@@ -216,6 +223,7 @@ export function TagsClient({ tags }: TagsClientProps) {
             </TableBody>
           </Table>
         </div>
+        </>
       )}
     </div>
   );

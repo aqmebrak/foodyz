@@ -5,6 +5,7 @@ import {
   formatDistance,
   formatDuration,
   haversineMeters,
+  matchesQuery,
   normalizeStr,
   parseGoogleMapsUrl,
   rankLocationsByDistance,
@@ -248,5 +249,19 @@ describe("timeTile", () => {
 
   it("has nothing to show for an unknown time", () => {
     expect(timeTile(0)).toBeNull();
+  });
+});
+
+describe("matchesQuery", () => {
+  it("ignores case and accents", () => {
+    expect(matchesQuery("creme", "Crème fraîche")).toBe(true);
+  });
+
+  it("matches everything when the query is blank", () => {
+    expect(matchesQuery("  ", "x")).toBe(true);
+  });
+
+  it("is false when no field contains the query", () => {
+    expect(matchesQuery("zz", "ail", "g")).toBe(false);
   });
 });
