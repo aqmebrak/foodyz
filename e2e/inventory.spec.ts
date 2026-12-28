@@ -113,6 +113,52 @@ test("reads a barcode from a photo", async ({ page }) => {
   await expect(page.getByText("Pâte à tartiner E2E").or(page.locator("#product-name"))).toBeVisible();
 });
 
+test("an empty meal list points at the packs that are not linked", async ({ page }) => {
+  const name = `E2E Unlinked ${run}`;
+  await addByHand(page, name, "100");
+
+  await page.goto("/recipes?home=1");
+  await expect(page.getByText("Nothing to cook from what’s at home")).toBeVisible();
+  await page.getByRole("link", { name: /linked to an ingredient/ }).click();
+  await expect(page).toHaveURL(/\/inventory\?filter=unlinked$/);
+  await expect(page.getByRole("button", { name: /^Not linked \(\d+\)$/ })).toHaveAttribute("aria-pressed", "true");
+
+  await removeAll(page, name);
+});
+
+test("the meal panel filters the list to what can be cooked", async ({ page }) => {
+  const title = `E2E Meal ${run}`;
+  const flour = `Farine Meal ${run}`;
+  await page.goto("/recipes/new");
+  await page.getByLabel("Title").fill(title);
+  await page.getByLabel("Step 1", { exact: true }).fill("Mix everything.");
+  await page.getByRole("button", { name: "Add ingredient" }).click();
+  await page.getByRole("option", { name: "farine", exact: true }).click();
+  await page.getByPlaceholder("Qty").last().fill("300");
+  await page.getByLabel("Unit").last().click();
+  await page.getByRole("option", { name: "g", exact: true }).click();
+  await page.getByRole("switch", { name: "Published" }).click();
+  await page.getByRole("button", { name: "Create recipe" }).first().click();
+  await page.waitForURL(/\/recipes\/e2e-meal[^/?]+/);
+  const recipeUrl = new URL(page.url()).pathname;
+  await addByHand(page, flour, "1000", { ingredient: "farine" });
+
+  await page.goto("/recipes");
+  await expect(page.getByRole("button", { name: "With what we have" })).toHaveCount(0);
+  await expect(page.getByText("Cook with what we have")).toBeVisible();
+  await page.getByRole("button", { name: "Show", exact: true }).click();
+  await expect(page).toHaveURL(/home=1/);
+  await expect(page.locator("main ul li").filter({ hasText: title })).toContainText("Ready to cook");
+  await page.getByRole("button", { name: "Show all" }).click();
+  await expect(page).not.toHaveURL(/home=1/);
+
+  await removeAll(page, flour);
+  await page.goto(`${recipeUrl}/edit`);
+  await page.getByRole("button", { name: "Delete recipe" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+  await page.waitForURL(/\/recipes(\?deleted=1)?$/);
+});
+
 test("finds a recipe from the stock, cooks it and undoes it", async ({ page }) => {
   const title = `E2E Pancakes ${run}`;
   const flour = `Farine E2E ${run}`;

@@ -23,10 +23,11 @@ interface InventoryClientProps {
   ingredients: Ingredient[];
   today: string;
   incomplete: number;
+  initialFilter?: "UNLINKED";
 }
 
-export function InventoryClient({ items, ingredients, today, incomplete }: InventoryClientProps) {
-  const [filter, setFilter] = useState<Filter>("ALL");
+export function InventoryClient({ items, ingredients, today, incomplete, initialFilter }: InventoryClientProps) {
+  const [filter, setFilter] = useState<Filter>(initialFilter ?? "ALL");
   const [query, setQuery] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
 

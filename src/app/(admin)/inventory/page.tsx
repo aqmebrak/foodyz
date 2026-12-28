@@ -7,7 +7,12 @@ import { countIncompleteProducts, getInventory } from "@/lib/inventory";
 
 export const metadata: Metadata = { title: "Inventory" };
 
-export default async function InventoryPage() {
+interface InventoryPageProps {
+  searchParams: Promise<{ filter?: string | string[] }>;
+}
+
+export default async function InventoryPage({ searchParams }: InventoryPageProps) {
+  const { filter } = await searchParams;
   const [items, ingredients, incomplete] = await Promise.all([
     getInventory(),
     getAllIngredients(),
@@ -19,6 +24,7 @@ export default async function InventoryPage() {
       ingredients={ingredients.map(({ id, name }) => ({ id, name }))}
       today={todayInParis()}
       incomplete={incomplete}
+      initialFilter={filter === "unlinked" ? "UNLINKED" : undefined}
     />
   );
 }
