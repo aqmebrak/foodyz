@@ -40,6 +40,38 @@ async function removeAll(page: Page, name: string) {
   }
 }
 
+test("dates the packs that have none, one at a time", async ({ page }) => {
+  const first = `E2E Date A ${run}`;
+  const second = `E2E Date B ${run}`;
+  await addByHand(page, first, "100");
+  await addByHand(page, second, "100");
+
+  await page.goto("/inventory");
+  await expect(page.getByRole("complementary", { name: "Add missing dates" })).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByText("2 packs have no date")).toBeVisible();
+  await page.getByRole("link", { name: "Add dates" }).click();
+
+  await expect(page.getByText("Pack 1 of 2")).toBeVisible();
+  await expect(page.getByRole("heading", { name: first })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save and next" })).toBeDisabled();
+  await page.getByRole("button", { name: "+1 week" }).click();
+  await page.getByRole("button", { name: "Save and next" }).click();
+
+  await expect(page.getByText("Pack 2 of 2")).toBeVisible();
+  await page.getByRole("button", { name: "No date on this pack" }).click();
+  await expect(page.getByText("Every pack has a date.")).toBeVisible();
+
+  await page.goto("/inventory");
+  await expect(row(page, first)).toContainText("7 days");
+  await expect(page.getByText(/have no date|has no date/)).toHaveCount(0);
+
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await removeAll(page, first);
+  await removeAll(page, second);
+});
+
 test("adds packs by hand, uses some, throws the rest away", async ({ page }) => {
   const name = `E2E Skyr ${run}`;
   await addByHand(page, name, "450", { packs: 2 });

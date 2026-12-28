@@ -15,6 +15,8 @@ export interface InventoryItem {
   remaining: number;
   expiresAt: string | null;
   dateKind: DateKind | null;
+  /** The owner said this pack carries no date. */
+  noDate: boolean;
   product: {
     id: string;
     barcode: string | null;
@@ -42,6 +44,7 @@ export async function getInventory(): Promise<InventoryItem[]> {
       remaining: true,
       expiresAt: true,
       dateKind: true,
+      noDate: true,
       product: {
         select: {
           id: true,

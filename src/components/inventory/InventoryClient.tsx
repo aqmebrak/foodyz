@@ -6,17 +6,33 @@ import { useMemo, useState } from "react";
 import type { StorageLocation } from "@prisma/client";
 
 import type { Ingredient } from "@/components/admin/RecipeForm/types";
+import { DatePass } from "@/components/inventory/DatePass";
 import { IncompleteNotice } from "@/components/inventory/IncompleteNotice";
 import { OffCredit } from "@/components/inventory/OffCredit";
 import { ProductThumb } from "@/components/inventory/ProductThumb";
 import { StockItemSheet } from "@/components/inventory/StockItemSheet";
-import { EXPIRY_GROUP_LABEL, EXPIRY_GROUPS, expiryGroup, expiryLabel, isUnsafe } from "@/lib/expiry";
+import {
+  datePassQueue,
+  EXPIRY_GROUP_LABEL,
+  EXPIRY_GROUPS,
+  type ExpiryGroup,
+  expiryGroup,
+  expiryLabel,
+} from "@/lib/expiry";
 import type { InventoryItem } from "@/lib/inventory";
 import { formatStock } from "@/lib/units";
 import { cn, normalizeStr } from "@/lib/utils";
 import { LOCATION_LABEL, LOCATIONS } from "@/lib/validations/inventory";
 
 type Filter = StorageLocation | "ALL" | "UNLINKED";
+
+const DUE_PILL: Record<ExpiryGroup, string> = {
+  expired: "rounded-lg bg-paprika-tint px-2.5 py-1.5 font-bold text-paprika",
+  soon: "rounded-lg bg-paprika-tint px-2.5 py-1.5 font-bold text-paprika",
+  week: "rounded-lg bg-caramel-tint px-2.5 py-1.5 font-bold text-caramel",
+  later: "text-muted-foreground",
+  none: "text-muted-foreground",
+};
 
 interface InventoryClientProps {
   items: InventoryItem[];
@@ -32,6 +48,7 @@ export function InventoryClient({ items, ingredients, today, incomplete, initial
   const [openId, setOpenId] = useState<string | null>(null);
 
   const unlinked = items.filter((i) => !i.product.ingredientId).length;
+  const undated = datePassQueue(items).length;
   // The last unlinked product was just linked: fall back to the full list.
   const active: Filter = filter === "UNLINKED" && unlinked === 0 ? "ALL" : filter;
 
@@ -54,7 +71,9 @@ export function InventoryClient({ items, ingredients, today, incomplete, initial
   ];
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 pb-6 pt-5 md:p-8">
+    <div className={cn("mx-auto w-full px-4 pb-6 pt-5 md:p-8", undated > 0 ? "max-w-3xl md:max-w-6xl" : "max-w-3xl")}>
+      <div className={cn(undated > 0 && "md:flex md:items-start md:gap-7")}>
+      <div className="min-w-0 flex-1">
       <div className="flex items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-3xl font-semibold text-ink">Inventory</h1>
@@ -70,6 +89,20 @@ export function InventoryClient({ items, ingredients, today, incomplete, initial
       </div>
 
       {incomplete > 0 && <IncompleteNotice count={incomplete} />}
+
+      {undated > 0 && (
+        <div className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-control bg-card px-4 py-2.5 md:hidden">
+          <span className="text-sm font-bold text-ink">
+            {undated === 1 ? "1 pack has no date" : `${undated} packs have no date`}
+          </span>
+          <Link
+            href="/inventory/dates"
+            className="flex h-11 shrink-0 items-center rounded-lg border border-control px-4 text-sm font-bold text-ink hover:bg-basil-tint"
+          >
+            Add dates
+          </Link>
+        </div>
+      )}
 
       {items.length === 0 ? (
         <div className="py-20 text-center">
@@ -139,12 +172,7 @@ export function InventoryClient({ items, ingredients, today, incomplete, initial
                           )}
                         </span>
                       </span>
-                      <span
-                        className={cn(
-                          "shrink-0 text-right text-sm font-medium",
-                          isUnsafe(item, today) ? "text-paprika" : "text-ink/70",
-                        )}
-                      >
+                      <span className={cn("shrink-0 text-right text-sm font-medium", DUE_PILL[group])}>
                         {expiryLabel(item, today)}
                       </span>
                     </button>
@@ -156,6 +184,18 @@ export function InventoryClient({ items, ingredients, today, incomplete, initial
           <OffCredit className="mt-6" />
         </>
       )}
+      </div>
+
+      {undated > 0 && (
+        <aside
+          aria-label="Add missing dates"
+          className="sticky top-6 hidden w-[340px] shrink-0 rounded-lg border border-steam bg-card p-5 md:block"
+        >
+          <h2 className="mb-2 font-display text-xl font-bold text-ink">Add missing dates</h2>
+          <DatePass items={items} today={today} />
+        </aside>
+      )}
+      </div>
 
       <StockItemSheet
         item={items.find((i) => i.id === openId) ?? null}

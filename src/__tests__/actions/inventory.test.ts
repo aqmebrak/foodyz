@@ -8,6 +8,7 @@ vi.mock("@/lib/db", () => ({
   db: {
     $transaction: vi.fn(),
     product: { findUnique: vi.fn(), findMany: vi.fn() },
+    stockItem: { update: vi.fn() },
     delivery: { findUnique: vi.fn() },
   },
 }));
@@ -30,6 +31,7 @@ describe("signed out", () => {
     removeStock: () => inventory.removeStock(["s"]),
     setRemaining: () => inventory.setRemaining("s", { left: 0, reason: "CONSUMED" }),
     updateStockItem: () => inventory.updateStockItem("s", { location: "FRIDGE", expiresAt: null, dateKind: null }),
+    setExpiry: () => inventory.setExpiry("s", { expiresAt: null, dateKind: null }),
     updateProduct: () =>
       inventory.updateProduct("p", { name: "x", brand: null, packSize: null, baseUnit: "PIECE", ingredientId: null }),
     cookRecipe: () => inventory.cookRecipe({ recipeId: "r", servings: 1, used: [] }),
@@ -72,5 +74,32 @@ describe("validation", () => {
     form.set("invoice", new File(["hello"], "x.pdf"));
     expect(await delivery.readInvoice(form)).toHaveProperty("error");
     expect(db.product.findMany).not.toHaveBeenCalled();
+  });
+});
+
+describe("expiry dates", () => {
+  const written = () => vi.mocked(db.stockItem.update).mock.calls[0][0].data;
+
+  it("remembers that a pack carries no date", async () => {
+    await inventory.setExpiry("s", { expiresAt: null, dateKind: null });
+    expect(written()).toMatchObject({ expiresAt: null, dateKind: null, noDate: true });
+  });
+
+  it("clears that mark once a date is given, best before by default", async () => {
+    await inventory.setExpiry("s", { expiresAt: "2027-01-05", dateKind: null });
+    expect(written()).toMatchObject({ dateKind: "BEST_BEFORE", noDate: false, expiresAt: new Date("2027-01-05T00:00:00Z") });
+  });
+
+  it("refuses an impossible date", async () => {
+    expect(await inventory.setExpiry("s", { expiresAt: "2027-02-31", dateKind: null })).toHaveProperty("error");
+    expect(db.stockItem.update).not.toHaveBeenCalled();
+  });
+
+  it("editing a pack with a date clears the mark, without one leaves it alone", async () => {
+    await inventory.updateStockItem("s", { location: "FRIDGE", expiresAt: "2027-01-05", dateKind: "USE_BY" });
+    expect(written()).toMatchObject({ noDate: false });
+    vi.mocked(db.stockItem.update).mockClear();
+    await inventory.updateStockItem("s", { location: "FRIDGE", expiresAt: null, dateKind: null });
+    expect(written()).not.toHaveProperty("noDate");
   });
 });

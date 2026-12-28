@@ -50,6 +50,21 @@ export function expiryGroup(expiresAt: string | null, today: string): ExpiryGrou
   return "later";
 }
 
+const WALK_ORDER = ["FRIDGE", "FREEZER", "CUPBOARD"];
+
+/** Packs still waiting for a date, place by place. */
+export function datePassQueue<
+  T extends { expiresAt: string | null; noDate: boolean; location: string; product: { name: string } },
+>(items: T[]): T[] {
+  return items
+    .filter((i) => !i.expiresAt && !i.noDate)
+    .sort(
+      (a, b) =>
+        WALK_ORDER.indexOf(a.location) - WALK_ORDER.indexOf(b.location) ||
+        a.product.name.localeCompare(b.product.name, "fr"),
+    );
+}
+
 /** Past its "use by" date: unsafe, so it never counts as available for a recipe. */
 export function isUnsafe(
   item: { expiresAt: string | null; dateKind: "USE_BY" | "BEST_BEFORE" | null },
