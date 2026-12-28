@@ -32,6 +32,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored design skill, not app code.
+    ".claude/**",
+    ".github/skills/**",
   ]),
 ]);
 
