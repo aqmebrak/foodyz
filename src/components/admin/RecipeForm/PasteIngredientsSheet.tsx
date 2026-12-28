@@ -114,7 +114,7 @@ export function PasteIngredientsSheet({
             aria-label="Ingredient list"
             rows={5}
             autoCapitalize="none"
-            className="min-h-32 rounded-lg border-steam bg-card text-base text-ink"
+            className="min-h-32 rounded-lg border-control bg-card text-base text-ink"
           />
 
           {parsed.length > 0 && (
@@ -136,7 +136,7 @@ export function PasteIngredientsSheet({
                     <span className="min-w-0 flex-1 break-words font-medium text-ink">
                       {row.ingredientName || "—"}
                       {row.notes && (
-                        <span className="font-normal text-ink/60">
+                        <span className="font-normal text-muted-foreground">
                           {" "}
                           ({row.notes})
                         </span>

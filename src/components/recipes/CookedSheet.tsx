@@ -105,7 +105,7 @@ function CookedForm({
               <li key={pack.id} className="flex items-center gap-3 py-3">
                 <label htmlFor={`used-${pack.id}`} className="min-w-0 flex-1">
                   <span className="block text-base font-medium leading-snug text-ink">{pack.productName}</span>
-                  <span className="block text-sm text-ink/60">
+                  <span className="block text-sm text-muted-foreground">
                     {`${formatStock(pack.remaining, pack)} left`}
                     {amount === null && ". The recipe can't say how much"}
                   </span>
@@ -132,9 +132,9 @@ function CookedForm({
                       placeholder="0"
                       value={amounts[pack.id] ?? ""}
                       onChange={(e) => setAmounts((a) => ({ ...a, [pack.id]: e.target.value }))}
-                      className="h-11 w-24 rounded-lg border border-steam bg-card px-3 text-right text-base tabular-nums text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-basil"
+                      className="h-11 w-24 rounded-lg border border-control bg-card px-3 text-right text-base tabular-nums text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-basil"
                     />
-                    <span className="w-8 text-sm text-ink/60">{UNIT_LABEL[pack.baseUnit]}</span>
+                    <span className="w-8 text-sm text-muted-foreground">{UNIT_LABEL[pack.baseUnit]}</span>
                   </span>
                 )}
               </li>

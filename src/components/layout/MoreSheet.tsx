@@ -38,7 +38,7 @@ export function MoreSheet({ itemClass }: MoreSheetProps) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={cn(itemClass, "text-ink/60")}
+        className={cn(itemClass, "text-muted-foreground")}
       >
         <MoreHorizontal className="size-6" />
         More
@@ -59,7 +59,7 @@ export function MoreSheet({ itemClass }: MoreSheetProps) {
                 onClick={() => setOpen(false)}
                 className={rowClass}
               >
-                <Icon className="size-5 text-ink/60" />
+                <Icon className="size-5 text-muted-foreground" />
                 {label}
               </Link>
             ))}
@@ -72,13 +72,13 @@ export function MoreSheet({ itemClass }: MoreSheetProps) {
                 }}
                 className={rowClass}
               >
-                <Download className="size-5 text-ink/60" />
+                <Download className="size-5 text-muted-foreground" />
                 Install app
               </button>
             )}
             {mode === "ios-hint" && (
               <div className="flex min-h-12 items-center gap-3 px-3 text-sm text-ink/70">
-                <Download className="size-5 shrink-0 text-ink/60" />
+                <Download className="size-5 shrink-0 text-muted-foreground" />
                 <p className="flex-1">Install: tap Share, then Add to Home Screen.</p>
                 <button type="button" onClick={dismiss} aria-label="Dismiss install hint" className="rounded-md p-2 hover:bg-enamel">
                   <X className="size-4" />
@@ -87,7 +87,7 @@ export function MoreSheet({ itemClass }: MoreSheetProps) {
             )}
             <form action={signOutAndClearCaches}>
               <button type="submit" className={rowClass}>
-                <LogOut className="size-5 text-ink/60" />
+                <LogOut className="size-5 text-muted-foreground" />
                 Sign out
               </button>
             </form>

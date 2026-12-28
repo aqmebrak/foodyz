@@ -11,12 +11,12 @@ import { cn } from "@/lib/utils";
 import { LOCATION_LABEL, LOCATIONS } from "@/lib/validations/inventory";
 
 export const inputClass =
-  "h-12 w-full rounded-lg border border-steam bg-card px-3 text-base text-ink placeholder:text-ink/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-basil disabled:opacity-60";
+  "h-12 w-full rounded-lg border border-control bg-card px-3 text-base text-ink placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-basil disabled:opacity-60";
 export const labelClass = "mb-1.5 block text-sm font-medium text-ink";
 export const primaryButton =
   "flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-basil text-base font-semibold text-on-basil transition-colors hover:bg-basil/90 disabled:cursor-default disabled:opacity-60";
 export const secondaryButton =
-  "flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-steam bg-card text-base font-medium text-ink transition-colors hover:bg-steam/50 disabled:cursor-default disabled:opacity-60";
+  "flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-control bg-card text-base font-medium text-ink transition-colors hover:bg-steam/50 disabled:cursor-default disabled:opacity-60";
 
 /** "1,5" and "1.5" both work. Null when empty or not a positive number. */
 export function parseAmount(text: string): number | null {
@@ -44,7 +44,7 @@ export function Segmented<T extends string>({ label, value, options, onChange }:
             onClick={() => onChange(o.value)}
             className={cn(
               "h-11 flex-1 cursor-pointer rounded-lg border px-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-basil",
-              value === o.value ? "border-basil bg-basil text-on-basil" : "border-steam bg-card text-ink",
+              value === o.value ? "border-basil bg-basil text-on-basil" : "border-control bg-card text-ink",
             )}
           >
             {o.label}
@@ -120,7 +120,7 @@ export function ExpiryField({ value, onChange, today }: ExpiryFieldProps) {
               onClick={() => onChange({ ...value, expiresAt: s.date })}
               className={cn(
                 "h-11 cursor-pointer rounded-full border px-4 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-basil",
-                value.expiresAt === s.date ? "border-basil bg-basil/10 text-basil" : "border-steam bg-card text-ink",
+                value.expiresAt === s.date ? "border-basil bg-basil/10 text-basil" : "border-control bg-card text-ink",
               )}
             >
               {s.label}
@@ -170,7 +170,7 @@ export function ProductFields({ value, onChange, ingredients, onIngredientCreate
       </div>
       <div>
         <label htmlFor="product-brand" className={labelClass}>
-          Brand <span className="font-normal text-ink/60">(optional)</span>
+          Brand <span className="font-normal text-muted-foreground">(optional)</span>
         </label>
         <input
           id="product-brand"
@@ -209,13 +209,13 @@ export function ProductFields({ value, onChange, ingredients, onIngredientCreate
       </div>
       <div>
         <span className={labelClass}>
-          Recipe ingredient <span className="font-normal text-ink/60">(links it to your recipes)</span>
+          Recipe ingredient <span className="font-normal text-muted-foreground">(links it to your recipes)</span>
         </span>
         {suggestion && (
           <button
             type="button"
             onClick={() => onChange({ ...value, ingredientId: suggestion.id })}
-            className="mb-2 flex h-11 cursor-pointer items-center gap-2 rounded-full border border-basil/40 bg-basil/10 px-4 text-sm font-medium text-basil focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-basil"
+            className="mb-2 flex h-11 cursor-pointer items-center gap-2 rounded-lg border border-basil/40 bg-basil/10 px-4 text-sm font-medium text-basil focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-basil"
           >
             <Link2 className="size-4" />
             {`Link to “${suggestion.name}”`}

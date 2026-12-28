@@ -85,7 +85,7 @@ export default async function RecipePage({
             <Link
               key={tag.slug}
               href={`/recipes?tag=${encodeURIComponent(tag.name)}`}
-              className="rounded-full bg-steam px-2.5 py-1 text-xs font-medium text-ink/70 hover:bg-basil/15 hover:text-basil"
+              className="relative rounded-full bg-steam px-2.5 py-1 text-xs font-medium text-ink/70 before:absolute before:inset-x-0 before:-inset-y-2.5 before:content-[''] hover:bg-basil/15 hover:text-basil"
             >
               {tag.name}
             </Link>
@@ -101,7 +101,7 @@ export default async function RecipePage({
             <Link
               href={`/recipes/${recipe.slug}/edit`}
               aria-label="Edit recipe"
-              className="flex size-11 shrink-0 items-center justify-center rounded-full border border-steam bg-card text-ink transition-colors hover:bg-enamel"
+              className="flex size-11 shrink-0 items-center justify-center rounded-full border border-control bg-card text-ink transition-colors hover:bg-enamel"
             >
               <Pencil className="size-5" />
             </Link>

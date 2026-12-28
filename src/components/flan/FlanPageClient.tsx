@@ -22,7 +22,7 @@ const FlanMap = dynamic(() => import("@/components/flan/FlanMap").then((m) => m.
   ssr: false,
   loading: () => (
     <div className="flex h-full w-full animate-pulse items-center justify-center bg-steam">
-      <p className="text-sm text-ink/60">Loading map…</p>
+      <p className="text-sm text-muted-foreground">Loading map…</p>
     </div>
   ),
 });
@@ -105,7 +105,7 @@ export function FlanPageClient({ flans, locations = [], readOnly = false }: Flan
           <h1 className="font-display text-base font-semibold leading-tight text-ink">
             🍮 Flan tour · Lyon
           </h1>
-          <p className="text-xs text-ink/60">{summary}</p>
+          <p className="text-xs text-muted-foreground">{summary}</p>
         </div>
         <div className="pointer-events-auto">
           <FlanFilters value={filters} onChange={setFilters} />
@@ -156,7 +156,7 @@ export function FlanPageClient({ flans, locations = [], readOnly = false }: Flan
             selected ? (
               <div className="px-4 pb-2 pt-2">
                 <p className="truncate font-display text-lg font-semibold text-ink">{selected.name}</p>
-                <p className="truncate text-sm text-ink/60">{selected.location.name}</p>
+                <p className="truncate text-sm text-muted-foreground">{selected.location.name}</p>
               </div>
             ) : (
               <p className="px-4 pb-3 pt-2 text-base font-medium text-ink">{summary}</p>

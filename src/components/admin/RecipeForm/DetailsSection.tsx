@@ -50,7 +50,7 @@ export function DetailsSection({ control }: DetailsSectionProps) {
                       "h-11 rounded-lg border text-base font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-basil",
                       active
                         ? "border-basil bg-basil text-on-basil"
-                        : "border-steam bg-card text-ink hover:bg-enamel",
+                        : "border-control bg-card text-ink hover:bg-enamel",
                     )}
                   >
                     {o.label}

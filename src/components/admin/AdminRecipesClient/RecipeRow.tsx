@@ -84,7 +84,7 @@ export function RecipeRow({ recipe, selected, onOpenDrawer }: RecipeRowProps) {
         <RecipeThumb title={recipe.title} src={recipe.featuredImage} />
         <div className="min-w-0 flex-1 md:pr-10">
           <p className="line-clamp-2 text-base font-semibold leading-snug text-ink">{recipe.title}</p>
-          <p className="mt-0.5 flex items-center gap-2 text-sm text-ink/60">
+          <p className="mt-0.5 flex items-center gap-2 text-sm text-muted-foreground">
             <span>{meta(recipe)}</span>
             {!recipe.published && (
               <span className="rounded-full bg-yolk/25 px-2 py-0.5 text-xs font-medium text-ink">Draft</span>
@@ -106,7 +106,7 @@ export function RecipeRow({ recipe, selected, onOpenDrawer }: RecipeRowProps) {
             <button
               type="button"
               aria-label={`Delete ${recipe.title}`}
-              className="flex size-9 items-center justify-center rounded-full text-ink/50 hover:bg-paprika/10 hover:text-paprika"
+              className="flex size-9 items-center justify-center rounded-full text-muted-foreground hover:bg-paprika/10 hover:text-paprika"
             >
               <Trash2 className="size-4" />
             </button>

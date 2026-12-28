@@ -121,7 +121,7 @@ export function BarcodeScanner({ onDetected }: BarcodeScannerProps) {
         </p>
       )}
 
-      <label className="mt-3 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-steam bg-card text-base font-medium text-ink focus-within:ring-2 focus-within:ring-basil">
+      <label className="mt-3 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-control bg-card text-base font-medium text-ink focus-within:ring-2 focus-within:ring-basil">
         {photo === "reading" ? <Loader2 className="size-5 animate-spin" /> : <Camera className="size-5" />}
         {photo === "reading" ? "Reading photo…" : "Use a photo of the barcode"}
         <input

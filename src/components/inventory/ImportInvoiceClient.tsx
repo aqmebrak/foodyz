@@ -297,7 +297,7 @@ function ReviewForm({ review, ingredients: initialIngredients, onCancel }: Revie
       <button
         type="button"
         onClick={() => setRows((all) => all.map((r) => ({ ...r, selected: !allSelected })))}
-        className="h-11 cursor-pointer rounded-full border border-steam bg-card px-4 text-sm font-medium text-ink"
+        className="h-11 cursor-pointer rounded-full border border-control bg-card px-4 text-sm font-medium text-ink"
       >
         {allSelected ? "Select none" : "Select all"}
       </button>

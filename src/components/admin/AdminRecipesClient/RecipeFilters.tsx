@@ -43,7 +43,7 @@ function Chip({ active, onClick, children, className }: ChipProps) {
           "flex h-[38px] items-center rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors",
           active
             ? "border-basil bg-basil text-on-basil"
-            : "border-steam bg-card text-ink group-active:bg-steam/60",
+            : "border-control bg-card text-ink group-active:bg-steam/60",
         )}
       >
         {children}
@@ -73,7 +73,7 @@ export function RecipeFilters({ filters, tags, showHome, resultCount, onChange, 
   return (
     <div className="sticky top-0 z-30 -mx-4 bg-enamel px-4 pb-1 pt-3 md:mx-0 md:px-0">
       <div className="relative">
-        <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-ink/50" />
+        <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
         <input
           type="search"
           inputMode="search"
@@ -82,14 +82,14 @@ export function RecipeFilters({ filters, tags, showHome, resultCount, onChange, 
           onChange={(e) => onChange({ q: e.target.value })}
           placeholder="Search recipes or ingredients"
           aria-label="Search recipes or ingredients"
-          className="h-12 w-full rounded-full border border-steam bg-card pl-12 pr-12 text-base text-ink outline-none placeholder:text-ink/50 focus-visible:border-basil focus-visible:ring-[3px] focus-visible:ring-basil/30 [&::-webkit-search-cancel-button]:hidden"
+          className="h-12 w-full rounded-lg border border-control bg-card pl-12 pr-12 text-base text-ink outline-none placeholder:text-muted-foreground focus-visible:border-basil focus-visible:ring-[3px] focus-visible:ring-basil/30 [&::-webkit-search-cancel-button]:hidden"
         />
         {filters.q && (
           <button
             type="button"
             aria-label="Clear search"
             onClick={() => onChange({ q: "" })}
-            className="absolute right-1 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center text-ink/60"
+            className="absolute right-1 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center text-muted-foreground"
           >
             <X className="size-5" />
           </button>
@@ -165,12 +165,12 @@ export function RecipeFilters({ filters, tags, showHome, resultCount, onChange, 
             className="flex gap-3 border-t border-steam px-4 pt-3"
             style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}
           >
-            <Button type="button" variant="outline" className="h-12 flex-1 rounded-full text-base" onClick={onClear}>
+            <Button type="button" variant="outline" className="h-12 flex-1 rounded-lg text-base" onClick={onClear}>
               Clear
             </Button>
             <Button
               type="button"
-              className="h-12 flex-[2] rounded-full bg-basil text-base text-on-basil hover:bg-basil/90"
+              className="h-12 flex-[2] rounded-lg bg-basil text-base text-on-basil hover:bg-basil/90"
               onClick={() => setSheetOpen(false)}
             >
               {`Show ${resultCount} ${resultCount === 1 ? "recipe" : "recipes"}`}

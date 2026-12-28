@@ -12,7 +12,7 @@ interface OffCreditProps {
 export function OffCredit({ barcode, className }: OffCreditProps) {
   const href = `https://world.openfoodfacts.org${barcode ? `/product/${barcode}` : ""}`;
   return (
-    <p className={cn("text-center text-xs text-ink/60", className)}>
+    <p className={cn("text-center text-xs text-muted-foreground", className)}>
       Product data:{" "}
       <a href={href} target="_blank" rel="noopener noreferrer" className={link}>
         Open Food Facts

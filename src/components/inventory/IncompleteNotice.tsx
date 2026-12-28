@@ -45,7 +45,7 @@ export function IncompleteNotice({ count }: { count: number }) {
         type="button"
         disabled={busy}
         onClick={() => void complete()}
-        className="flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full border border-basil px-4 text-sm font-medium text-basil disabled:cursor-default disabled:opacity-60"
+        className="flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-basil px-4 text-sm font-medium text-basil disabled:cursor-default disabled:opacity-60"
       >
         {busy && <Loader2 className="size-4 animate-spin" />}
         Look them up

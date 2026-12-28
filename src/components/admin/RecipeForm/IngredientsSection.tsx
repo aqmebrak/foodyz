@@ -39,7 +39,7 @@ interface IngredientsSectionProps {
 }
 
 const iconButton =
-  "flex size-11 shrink-0 items-center justify-center rounded-lg text-ink/60 transition-colors hover:bg-enamel hover:text-ink active:bg-steam disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-basil";
+  "flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-enamel hover:text-ink active:bg-steam disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-basil";
 
 function NotesField({
   control,
@@ -62,7 +62,7 @@ function NotesField({
                 aria-label="Note"
                 {...field}
                 value={field.value ?? ""}
-                className="h-11 rounded-lg border-steam bg-card text-base"
+                className="h-11 rounded-lg border-control bg-card text-base"
               />
             </FormControl>
           </FormItem>
@@ -105,7 +105,7 @@ export function IngredientsSection({
       </h2>
 
       {fields.length === 0 && (
-        <p className="py-2 text-sm text-ink/60">No ingredients added.</p>
+        <p className="py-2 text-sm text-muted-foreground">No ingredients added.</p>
       )}
 
       <div className="flex flex-col gap-3">
@@ -172,7 +172,7 @@ export function IngredientsSection({
                         <FormControl>
                           <SelectTrigger
                             aria-label="Unit"
-                            className="w-full rounded-lg border-steam bg-card text-base data-[size=default]:h-11"
+                            className="w-full rounded-lg border-control bg-card text-base data-[size=default]:h-11"
                           >
                             <SelectValue placeholder="Unit" />
                           </SelectTrigger>
@@ -240,7 +240,7 @@ export function IngredientsSection({
           type="button"
           variant="outline"
           onClick={handleAppend}
-          className="h-11 flex-1 rounded-lg border-steam bg-card text-base"
+          className="h-11 flex-1 rounded-lg border-control bg-card text-base"
         >
           <Plus className="mr-1.5 size-4" />
           Add ingredient
@@ -249,7 +249,7 @@ export function IngredientsSection({
           type="button"
           variant="outline"
           onClick={() => setPasteOpen(true)}
-          className="h-11 flex-1 rounded-lg border-steam bg-card text-base"
+          className="h-11 flex-1 rounded-lg border-control bg-card text-base"
         >
           <ClipboardList className="mr-1.5 size-4" />
           Paste a list

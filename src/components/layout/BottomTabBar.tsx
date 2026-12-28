@@ -26,7 +26,7 @@ export function BottomTabBar() {
       <Link
         href="/recipes"
         aria-current={recipesActive ? "page" : undefined}
-        className={cn(itemClass, recipesActive ? "text-basil" : "text-ink/60")}
+        className={cn(itemClass, recipesActive ? "text-basil" : "text-muted-foreground")}
       >
         <BookOpen className="size-6" />
         Recipes
@@ -34,7 +34,7 @@ export function BottomTabBar() {
       <Link
         href="/inventory"
         aria-current={inventoryActive ? "page" : undefined}
-        className={cn(itemClass, inventoryActive ? "text-basil" : "text-ink/60")}
+        className={cn(itemClass, inventoryActive ? "text-basil" : "text-muted-foreground")}
       >
         <Refrigerator className="size-6" />
         Inventory
@@ -52,7 +52,7 @@ export function BottomTabBar() {
       <Link
         href="/flan"
         aria-current={flansActive ? "page" : undefined}
-        className={cn(itemClass, flansActive ? "text-basil" : "text-ink/60")}
+        className={cn(itemClass, flansActive ? "text-basil" : "text-muted-foreground")}
       >
         <Cake className="size-6" />
         Flans

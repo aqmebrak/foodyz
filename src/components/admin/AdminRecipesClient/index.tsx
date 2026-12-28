@@ -138,7 +138,7 @@ export function AdminRecipesClient({ recipes }: AdminRecipesClientProps) {
       <div className="flex items-end justify-between pt-5 md:mb-2 md:pt-0">
         <div>
           <h1 className="font-display text-3xl font-semibold text-ink">Recipes</h1>
-          <p className="mt-0.5 text-sm text-ink/60">{countVisible(recipes, filters.drafts)} total</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">{countVisible(recipes, filters.drafts)} total</p>
         </div>
         {newRecipeButton}
       </div>
@@ -155,7 +155,7 @@ export function AdminRecipesClient({ recipes }: AdminRecipesClientProps) {
       {recipes.length === 0 ? (
         <div className="py-20 text-center">
           <p className="font-display text-xl font-semibold text-ink">No recipes yet</p>
-          <Button asChild className="mt-4 h-12 rounded-full bg-basil px-6 text-base hover:bg-basil/90">
+          <Button asChild className="mt-4 h-12 rounded-lg bg-basil px-6 text-base hover:bg-basil/90">
             <Link href="/recipes/new">Create a recipe</Link>
           </Button>
         </div>
@@ -170,7 +170,7 @@ export function AdminRecipesClient({ recipes }: AdminRecipesClientProps) {
               <Button
                 type="button"
                 variant="outline"
-                className="mt-4 h-12 rounded-full px-6 text-base"
+                className="mt-4 h-12 rounded-lg px-6 text-base"
                 onClick={clearFilters}
               >
                 Clear filters

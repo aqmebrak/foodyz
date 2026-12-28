@@ -90,7 +90,7 @@ export function RecipeClientContent({
       <div
         role="tablist"
         aria-label="Recipe sections"
-        className="sticky top-0 z-30 -mx-4 flex gap-1 border-b border-steam bg-enamel/95 px-4 py-2 backdrop-blur md:hidden"
+        className="sticky top-0 z-30 -mx-4 flex bg-enamel/95 px-4 pt-2 backdrop-blur md:hidden"
       >
         {tabs.map((tab) => (
           <button
@@ -102,8 +102,8 @@ export function RecipeClientContent({
             aria-controls={`panel-${tab.id}`}
             onClick={() => setPanel(tab.id)}
             className={cn(
-              "h-11 flex-1 rounded-lg text-base font-semibold transition-colors",
-              panel === tab.id ? "bg-basil text-on-basil" : "text-ink/70 hover:bg-steam",
+              "h-11 flex-1 border-b-[3px] text-base font-semibold transition-colors",
+              panel === tab.id ? "border-basil text-ink" : "border-steam text-muted-foreground",
             )}
           >
             {tab.label} · {tab.count}
@@ -147,7 +147,7 @@ export function RecipeClientContent({
             <h2 className="font-display text-xl font-bold text-ink">
               Steps
               {checkedSteps.size > 0 && !allDone && (
-                <span className="ml-2 text-sm font-normal text-ink/60">
+                <span className="ml-2 text-sm font-normal text-muted-foreground">
                   {checkedSteps.size}/{steps.length} done
                 </span>
               )}
@@ -200,7 +200,7 @@ export function RecipeClientContent({
             <button
               type="button"
               onClick={() => setCookedOpen(true)}
-              className="mt-6 flex h-12 w-full cursor-pointer items-center justify-center rounded-xl border border-basil/40 bg-card text-base font-semibold text-basil hover:bg-basil/10"
+              className="mt-6 flex h-12 w-full cursor-pointer items-center justify-center rounded-lg border border-basil/40 bg-card text-base font-semibold text-basil hover:bg-basil/10"
             >
               Cooked it: update the inventory
             </button>
@@ -238,7 +238,7 @@ export function RecipeClientContent({
           <button
             type="button"
             onClick={() => setCookModeOpen(true)}
-            className="flex h-14 min-w-0 flex-1 items-center justify-center rounded-xl bg-basil text-lg font-bold text-on-basil transition-colors hover:bg-basil/90 active:bg-basil/80"
+            className="flex h-14 min-w-0 flex-1 items-center justify-center rounded-lg bg-basil text-lg font-bold text-on-basil transition-colors hover:bg-basil/90 active:bg-basil/80"
           >
             {checkedSteps.size > 0 && !allDone ? "Resume cooking" : "Start cooking"}
           </button>

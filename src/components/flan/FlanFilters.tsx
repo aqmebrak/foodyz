@@ -13,7 +13,7 @@ interface FlanFiltersProps {
 
 const chipClass =
   "inline-flex h-11 shrink-0 cursor-pointer items-center justify-center rounded-full border px-4 text-sm font-medium shadow-sm transition-colors";
-const chipOff = "border-steam bg-card text-ink hover:border-ink/30";
+const chipOff = "border-control bg-card text-ink hover:border-ink/30";
 const chipOn = "border-basil bg-basil text-on-basil";
 
 export function FlanFilters({ value, onChange }: FlanFiltersProps) {
@@ -40,7 +40,7 @@ export function FlanFilters({ value, onChange }: FlanFiltersProps) {
         </button>
       )}
       <div className={cn("relative shrink-0", !showInput && "hidden md:block")}>
-        <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink/50" />
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <input
           type="text"
           value={value.query}
@@ -48,7 +48,7 @@ export function FlanFilters({ value, onChange }: FlanFiltersProps) {
           placeholder="Search by name or location…"
           aria-label="Search flans"
           autoFocus={expanded}
-          className="h-11 w-64 rounded-full border border-steam bg-card pl-10 pr-10 text-base text-ink shadow-sm focus:outline-none focus:ring-2 focus:ring-basil"
+          className="h-11 w-64 rounded-lg border border-control bg-card pl-10 pr-10 text-base text-ink shadow-sm focus:outline-none focus:ring-2 focus:ring-basil"
         />
         {showInput && (
           <button
@@ -58,7 +58,7 @@ export function FlanFilters({ value, onChange }: FlanFiltersProps) {
               onChange({ ...value, query: "" });
               setExpanded(false);
             }}
-            className="absolute right-0 top-0 flex size-11 cursor-pointer items-center justify-center text-ink/60 md:hidden"
+            className="absolute right-0 top-0 flex size-11 cursor-pointer items-center justify-center text-muted-foreground md:hidden"
           >
             <X className="size-4" />
           </button>
