@@ -14,7 +14,7 @@ const { db } = await import("@/lib/db");
 const { revalidatePath } = await import("next/cache");
 
 const duplicate = { error: "A tag with this name already exists." };
-const sucre = { id: "s", name: "Sucré", slug: "sucre-tag" };
+const sucre = { id: "s", name: "Sucré", slug: "sucre-tag", household: false };
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -43,8 +43,8 @@ describe("createTag", () => {
 describe("slug held by a differently named tag", () => {
   beforeEach(() => {
     vi.mocked(db.tag.findMany).mockResolvedValue([
-      { id: "g", name: "Gâteaux", slug: "dessert" },
-      { id: "h", name: "Autre", slug: "dessert-2" },
+      { id: "g", name: "Gâteaux", slug: "dessert", household: false },
+      { id: "h", name: "Autre", slug: "dessert-2", household: false },
     ]);
   });
 

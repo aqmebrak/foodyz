@@ -120,7 +120,7 @@ describe("deleteRecipe", () => {
 describe("recipe tags", () => {
   beforeEach(() => {
     vi.mocked(db.recipe.create).mockResolvedValue({ id: "r1" } as never);
-    vi.mocked(db.tag.findMany).mockResolvedValue([{ id: "t1", name: "Sucré", slug: "sucre-tag" }]);
+    vi.mocked(db.tag.findMany).mockResolvedValue([{ id: "t1", name: "Sucré", slug: "sucre-tag", household: false }]);
     vi.mocked(db.tag.create).mockResolvedValue({ id: "t2" } as never);
   });
 
@@ -138,8 +138,8 @@ describe("recipe tags", () => {
 });
 
 describe("recipe tags that look alike", () => {
-  const accented = { id: "a", name: "Sucré", slug: "sucre-tag" };
-  const plain = { id: "p", name: "Sucre", slug: "sucre" };
+  const accented = { id: "a", name: "Sucré", slug: "sucre-tag", household: false };
+  const plain = { id: "p", name: "Sucre", slug: "sucre", household: false };
 
   beforeEach(() => {
     vi.mocked(db.recipe.create).mockResolvedValue({ id: "r1" } as never);
@@ -161,7 +161,7 @@ describe("recipe tags that look alike", () => {
   });
 
   it("does not attach a differently named tag that only holds the slug", async () => {
-    vi.mocked(db.tag.findMany).mockResolvedValue([{ id: "g", name: "Gâteaux", slug: "dessert" }]);
+    vi.mocked(db.tag.findMany).mockResolvedValue([{ id: "g", name: "Gâteaux", slug: "dessert", household: false }]);
     vi.mocked(db.tag.create).mockResolvedValue({ id: "new" } as never);
     await createRecipe({ ...validRecipe, tags: ["Dessert"] });
     expect(db.tag.create).toHaveBeenCalledWith({ data: { name: "Dessert", slug: "dessert-2" } });
