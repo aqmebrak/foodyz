@@ -14,8 +14,8 @@ import {
   DrawerContent,
   DrawerTitle,
 } from "@/components/ui/drawer";
-import { splitSteps } from "@/lib/steps";
-import { formatDuration } from "@/lib/utils";
+import { splitSteps, stripStepNumber } from "@/lib/steps";
+import { formatDuration, unitLabel } from "@/lib/utils";
 
 import { difficultyBadge, type SelectedRecipe } from "./types";
 
@@ -123,7 +123,7 @@ function RecipeDetailView({
 
   if (!recipe) return null;
 
-  const steps = splitSteps(recipe.instructions);
+  const steps = splitSteps(recipe.instructions).map(stripStepNumber);
 
   return (
     <article className="max-w-2xl mx-auto px-4 py-5 pb-10">
@@ -197,7 +197,7 @@ function RecipeDetailView({
               <li key={ri.ingredientId} className="text-sm text-foreground flex gap-2">
                 <span className="font-medium text-foreground shrink-0">
                   {ri.quantity}
-                  {ri.unit ? ` ${ri.unit.abbreviation}` : ""}
+                  {unitLabel(ri.unit) && ` ${unitLabel(ri.unit)}`}
                 </span>
                 <span>
                   {ri.ingredient.name}
