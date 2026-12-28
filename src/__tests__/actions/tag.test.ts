@@ -24,7 +24,7 @@ beforeEach(() => {
 describe("createTag", () => {
   it("trims the name, slugifies it and revalidates", async () => {
     await createTag({ name: "  Crème  " });
-    expect(db.tag.create).toHaveBeenCalledWith({ data: { name: "Crème", slug: "creme" } });
+    expect(db.tag.create).toHaveBeenCalledWith({ data: { name: "Crème", slug: "creme", household: false } });
     expect(revalidatePath).toHaveBeenCalledWith("/tags");
     expect(revalidatePath).toHaveBeenCalledWith("/recipes");
   });
@@ -50,7 +50,7 @@ describe("slug held by a differently named tag", () => {
 
   it("creates the tag with the next free slug", async () => {
     expect(await createTag({ name: "Dessert" })).toBeUndefined();
-    expect(db.tag.create).toHaveBeenCalledWith({ data: { name: "Dessert", slug: "dessert-3" } });
+    expect(db.tag.create).toHaveBeenCalledWith({ data: { name: "Dessert", slug: "dessert-3", household: false } });
   });
 
   it("renames with the next free slug", async () => {
@@ -68,6 +68,24 @@ describe("updateTag", () => {
   it("rejects the name of another tag", async () => {
     expect(await updateTag("other", { name: "sucré" })).toEqual(duplicate);
     expect(db.tag.update).not.toHaveBeenCalled();
+  });
+});
+
+describe("household flag", () => {
+  it("is stored when a new tag is marked", async () => {
+    await createTag({ name: "Ménage", household: true });
+    expect(db.tag.create).toHaveBeenCalledWith({ data: { name: "Ménage", slug: "menage", household: true } });
+  });
+
+  it("is left alone by a rename that doesn't mention it", async () => {
+    await updateTag("s", { name: "Sucrée" });
+    expect(vi.mocked(db.tag.update).mock.calls[0][0].data).not.toHaveProperty("household");
+  });
+
+  it("can be switched on and off", async () => {
+    await updateTag("s", { name: "Sucré", household: true });
+    await updateTag("s", { name: "Sucré", household: false });
+    expect(vi.mocked(db.tag.update).mock.calls.map((c) => c[0].data.household)).toEqual([true, false]);
   });
 });
 

@@ -23,11 +23,11 @@ export async function getTags() {
 export async function createTag(data: TagFormValues) {
   const parsed = tagSchema.safeParse(data);
   if (!parsed.success) return { error: "Invalid tag name." };
-  const { name } = parsed.data;
+  const { name, household = false } = parsed.data;
 
   try {
     if (await findTag(name)) return { error: DUPLICATE };
-    await db.tag.create({ data: { name, slug: await freeTagSlug(name) } });
+    await db.tag.create({ data: { name, slug: await freeTagSlug(name), household } });
   } catch (e) {
     console.error(e);
     return { error: "Failed to create tag." };
@@ -39,11 +39,14 @@ export async function createTag(data: TagFormValues) {
 export async function updateTag(id: string, data: TagFormValues) {
   const parsed = tagSchema.safeParse(data);
   if (!id || !parsed.success) return { error: "Invalid tag name." };
-  const { name } = parsed.data;
+  const { name, household } = parsed.data;
 
   try {
     if (await findTag(name, id)) return { error: DUPLICATE };
-    await db.tag.update({ where: { id }, data: { name, slug: await freeTagSlug(name, id) } });
+    await db.tag.update({
+      where: { id },
+      data: { name, slug: await freeTagSlug(name, id), ...(household !== undefined && { household }) },
+    });
   } catch (e) {
     console.error(e);
     return { error: "Failed to update tag." };

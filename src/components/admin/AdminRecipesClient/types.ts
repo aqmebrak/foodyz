@@ -10,7 +10,7 @@ export interface Recipe {
   cookTime: number;
   servings: number;
   featuredImage: string | null;
-  tags: Array<{ tag: { name: string; slug: string } }>;
+  tags: Array<{ tag: { name: string; slug: string; household: boolean } }>;
   ingredients: Array<{ ingredient: { name: string } }>;
   availability?: FilterableRecipe["availability"];
 }

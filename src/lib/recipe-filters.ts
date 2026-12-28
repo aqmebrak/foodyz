@@ -9,7 +9,7 @@ export interface FilterableRecipe {
   prepTime: number;
   cookTime: number;
   servings: number;
-  tags: Array<{ tag: { name: string } }>;
+  tags: Array<{ tag: { name: string; household?: boolean } }>;
   ingredients: Array<{ ingredient: { name: string } }>;
   /** What the inventory says; absent when nothing is in stock. */
   availability?: { level: AvailabilityLevel; missing: string[]; firstExpiry: string | null };
@@ -70,9 +70,14 @@ export function clearSheetFilters(f: RecipeFilterState): RecipeFilterState {
   return { ...f, diff: "", time: 0, serv: "", drafts: false };
 }
 
+/** Cleaning, cosmetics...: a recipe, but never something to eat. */
+export function isHousehold(recipe: Pick<FilterableRecipe, "tags">): boolean {
+  return recipe.tags.some((t) => t.tag.household);
+}
+
 /** Recipes visible under the drafts setting, ignoring search/tag/sheet filters. */
-export function countVisible(recipes: Array<{ published: boolean }>, drafts: boolean): number {
-  return drafts ? recipes.length : recipes.filter((r) => r.published).length;
+export function countVisible(recipes: Array<Pick<FilterableRecipe, "published" | "tags">>, drafts: boolean): number {
+  return recipes.filter((r) => (drafts || r.published) && !isHousehold(r)).length;
 }
 
 export function hasAnyFilter(f: RecipeFilterState): boolean {
@@ -90,6 +95,8 @@ export function filterRecipes<T extends FilterableRecipe>(recipes: T[], f: Recip
   const q = normalizeStr(f.q.trim());
   const found = recipes.filter((r) => {
     if (!f.drafts && !r.published) return false;
+    // Household recipes only show when asked for by name or tag, and never as a meal.
+    if (isHousehold(r) && (f.home || (!q && !f.tag))) return false;
     if (f.home && (r.availability?.level ?? "none") === "none") return false;
     if (q) {
       const hit =
