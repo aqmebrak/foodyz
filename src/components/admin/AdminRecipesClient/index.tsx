@@ -76,10 +76,12 @@ export function AdminRecipesClient({ recipes }: AdminRecipesClientProps) {
   }
 
   const newRecipeButton = (
-    <Button asChild className="hidden bg-basil hover:bg-basil/90 md:inline-flex">
-      <Link href="/recipes/new">
-        <Plus className="mr-1.5 size-4" />
-        New recipe
+    <Button asChild className="h-11 rounded-lg bg-basil px-4 text-base font-semibold hover:bg-basil/90">
+      <Link href="/recipes/new" aria-label="New recipe">
+        <Plus className="size-5" />
+        <span>
+          New<span className="max-md:hidden"> recipe</span>
+        </span>
       </Link>
     </Button>
   );
@@ -128,7 +130,7 @@ export function AdminRecipesClient({ recipes }: AdminRecipesClientProps) {
               </Button>
             </div>
           ) : (
-            <ul className="-mx-2 mt-1 grid gap-x-3 gap-y-0.5 md:mx-0 md:grid-cols-2 md:gap-3 xl:grid-cols-3">
+            <ul className="mt-1 grid md:grid-cols-2 md:gap-x-8 xl:grid-cols-3">
               {filtered.map((recipe) => (
                 <RecipeRow key={recipe.id} recipe={recipe} />
               ))}

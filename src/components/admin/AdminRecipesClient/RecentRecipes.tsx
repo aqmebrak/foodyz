@@ -18,7 +18,7 @@ export function RecentRecipes({ recipes }: RecentRecipesProps) {
         {recipes.map((r) => (
           <li key={r.id} className="w-24 shrink-0 snap-start">
             <Link href={`/recipes/${r.slug}`} className="block rounded-xl active:opacity-70">
-              <RecipeThumb title={r.title} src={r.featuredImage} className="size-24" />
+              <RecipeThumb title={r.title} src={r.featuredImage} minutes={r.prepTime + r.cookTime} className="size-24" />
               <p className="mt-1 line-clamp-2 text-sm font-medium leading-tight text-ink">{r.title}</p>
             </Link>
           </li>

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { cn, formatDuration } from "@/lib/utils";
+import { cn, formatDuration, timeTile } from "@/lib/utils";
 
 import type { Recipe } from "./types";
 
@@ -12,17 +12,23 @@ const difficultyLabel: Record<string, string> = { EASY: "Easy", MEDIUM: "Medium"
 interface RecipeThumbProps {
   title: string;
   src: string | null;
+  /** Total time, shown when there is no photo. */
+  minutes: number;
   className?: string;
 }
 
-export function RecipeThumb({ title, src, className }: RecipeThumbProps) {
+export function RecipeThumb({ title, src, minutes, className }: RecipeThumbProps) {
+  const time = timeTile(minutes);
   return (
-    <div className={cn("relative size-[72px] shrink-0 overflow-hidden rounded-xl bg-basil/10", className)}>
+    <div className={cn("relative size-[60px] shrink-0 overflow-hidden rounded-lg bg-basil-tint text-basil", className)}>
       {src ? (
-        <Image src={src} alt="" fill sizes="72px" className="object-cover" />
+        <Image src={src} alt="" fill sizes="96px" className="object-cover" />
       ) : (
-        <span className="flex size-full items-center justify-center font-display text-2xl font-semibold text-basil">
-          {title.charAt(0).toUpperCase()}
+        <span className="flex size-full flex-col items-center justify-center font-display leading-none">
+          <span className={cn("font-bold", time && time.value.length > 2 ? "text-base" : "text-2xl")}>
+            {time?.value ?? title.charAt(0).toUpperCase()}
+          </span>
+          {time?.unit && <span className="mt-0.5 font-sans text-xs font-semibold">{time.unit}</span>}
         </span>
       )}
     </div>
@@ -31,7 +37,9 @@ export function RecipeThumb({ title, src, className }: RecipeThumbProps) {
 
 function meta(recipe: Recipe): string {
   const total = recipe.prepTime + recipe.cookTime;
-  const parts = [total > 0 ? formatDuration(total) : null, difficultyLabel[recipe.difficulty]];
+  // Without a photo the tile already shows the time.
+  const time = recipe.featuredImage && total > 0 ? formatDuration(total) : null;
+  const parts = [time, difficultyLabel[recipe.difficulty]];
   return parts.filter(Boolean).join(" · ");
 }
 
@@ -58,15 +66,16 @@ interface RecipeRowProps {
 
 export function RecipeRow({ recipe }: RecipeRowProps) {
   return (
-    <li>
+    <li className="border-b border-steam">
       <Link
         href={`/recipes/${recipe.slug}`}
-        className={cn(
-          "flex min-h-[88px] items-center gap-3 rounded-2xl px-2 py-2 transition-colors active:bg-steam/60",
-          "md:border md:border-steam md:bg-card md:hover:border-basil/40",
-        )}
+        className="flex min-h-[84px] items-center gap-3 py-3 transition-colors hover:bg-basil-tint/50 active:bg-steam/60"
       >
-        <RecipeThumb title={recipe.title} src={recipe.featuredImage} />
+        <RecipeThumb
+          title={recipe.title}
+          src={recipe.featuredImage}
+          minutes={recipe.prepTime + recipe.cookTime}
+        />
         <div className="min-w-0 flex-1">
           <p className="line-clamp-2 text-base font-semibold leading-snug text-ink">{recipe.title}</p>
           <p className="mt-0.5 flex items-center gap-2 text-sm text-muted-foreground">

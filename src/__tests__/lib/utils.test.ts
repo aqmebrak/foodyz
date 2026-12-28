@@ -9,6 +9,7 @@ import {
   parseGoogleMapsUrl,
   rankLocationsByDistance,
   slugify,
+  timeTile,
 } from "@/lib/utils";
 
 describe("cn", () => {
@@ -232,5 +233,20 @@ describe("formatDistance", () => {
   it("formats meters and kilometers", () => {
     expect(formatDistance(120.4)).toBe("120 m");
     expect(formatDistance(1500)).toBe("1.5 km");
+  });
+});
+
+describe("timeTile", () => {
+  it.each([
+    [40, { value: "40", unit: "min" }],
+    [120, { value: "2", unit: "h" }],
+    [65, { value: "1h05", unit: "" }],
+    [730, { value: "12h10", unit: "" }],
+  ])("%i minutes", (minutes, expected) => {
+    expect(timeTile(minutes)).toEqual(expected);
+  });
+
+  it("has nothing to show for an unknown time", () => {
+    expect(timeTile(0)).toBeNull();
   });
 });

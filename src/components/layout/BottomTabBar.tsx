@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Cake, Plus, Refrigerator } from "lucide-react";
+import { BookOpen, Cake, Refrigerator } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -12,9 +12,7 @@ const itemClass =
 
 export function BottomTabBar() {
   const pathname = usePathname();
-  const recipesActive =
-    pathname !== "/recipes/new" &&
-    (pathname === "/recipes" || pathname.startsWith("/recipes/"));
+  const recipesActive = pathname === "/recipes" || pathname.startsWith("/recipes/");
   const inventoryActive = pathname === "/inventory" || pathname.startsWith("/inventory/");
   const flansActive = pathname === "/flan";
 
@@ -38,16 +36,6 @@ export function BottomTabBar() {
       >
         <Refrigerator className="size-6" />
         Inventory
-      </Link>
-      <Link
-        href="/recipes/new"
-        aria-label="New recipe"
-        aria-current={pathname === "/recipes/new" ? "page" : undefined}
-        className={itemClass}
-      >
-        <span className="flex size-11 items-center justify-center rounded-full bg-basil text-on-basil shadow-md">
-          <Plus className="size-6" />
-        </span>
       </Link>
       <Link
         href="/flan"
