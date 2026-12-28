@@ -20,7 +20,7 @@ export function SaveBar({ isPending, isEdit, disabled, error }: SaveBarProps) {
   }, [error]);
 
   return (
-    <div className="sticky bottom-[var(--tabbar-h)] z-30 -mx-4 border-t border-steam bg-enamel/95 px-4 py-3 backdrop-blur md:bottom-0 md:mx-0 md:rounded-xl md:border">
+    <div className="sticky bottom-[var(--tabbar-h)] z-30 -mx-4 border-t border-steam bg-enamel/95 px-4 py-3 backdrop-blur md:bottom-0 md:pb-[max(0.75rem,env(safe-area-inset-bottom))] md:mx-0 md:rounded-xl md:border">
       {error && (
         <div
           role="alert"

@@ -14,7 +14,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Project Overview
 
-Foodyz is a personal recipe manager. The entire app sits behind login (Auth.js) — there is no anonymous public browsing. One route group, `(admin)`, provides the app shell (not access control): desktop left sidebar (everyday items on top, data-management items in a collapsible "Admin" submenu at the bottom) + mobile bottom tab bar (Recipes, Inventory, New, Flans, More sheet). It hosts the recipe detail page (`/recipes/[slug]`), CRUD screens for recipes, tags, ingredients, units, and flans, plus the personal `/flan` tasting-map page
+Foodyz is a personal recipe manager. The entire app sits behind login (Auth.js) — there is no anonymous public browsing. One route group, `(admin)`, provides the app shell (not access control): left sidebar (everyday items on top, data-management items in a collapsible "Admin" submenu at the bottom; an icon rail at 768–1023px) + mobile bottom tab bar (Recipes, Inventory, Flans, More sheet). No global add button: each screen has its own. It hosts the recipe detail page (`/recipes/[slug]`), CRUD screens for recipes, tags, ingredients, units, and flans, plus the personal `/flan` tasting-map page
 
 Also includes `/flan`, a personal flan (custard tart) tasting map around Lyon with rated locations on a Leaflet map.
 
@@ -80,8 +80,8 @@ foodyz/
     │       │       └── edit/page.tsx # dedicated edit route
     │       ├── tags/, ingredients/, units/         # CRUD pages
     │       ├── flans/page.tsx    # admin CRUD for flans + pastry locations
-    │       │   └── shops/page.tsx    # /flans/shops: shops + their flans (read-only) + editable name and Maps URL
-    │       ├── inventory/        # food at home; add/ (scan or type), import/ (Carrefour Drive invoice PDF)
+    │       │   └── shops/page.tsx    # /flans/shops ("Shops" tab of /flans): shops + their flans (read-only) + editable name and Maps URL
+    │       ├── inventory/        # food at home; add/ (scan or type), import/ (Carrefour Drive invoice PDF), dates/ (date pass)
     │       └── flan/page.tsx     # personal flan tasting map
     ├── components/
     │   ├── ui/                   # shadcn/ui primitives — do not edit directly
@@ -90,7 +90,7 @@ foodyz/
     │   │                         # IngredientChecklist, ServingsStepper
     │   ├── admin/                # AdminSidebar, FlansClient, ShopsClient, TagsClient, IngredientsClient,
     │   │                         # UnitsClient, ConfirmDialog
-    │   │   ├── AdminRecipesClient/   # list, filters, RecentRecipes, RecipeViewDrawer (desktop)
+    │   │   ├── AdminRecipesClient/   # list, filters, RecentRecipes, MealPanel
     │   │   └── RecipeForm/       # sections, SaveBar, PasteIngredientsSheet, IngredientCombobox, DraftBanner...
     │   ├── flan/                 # FlanMap, FlanPageClient, FlanSheet, QuickLogSheet, FlanList,
     │   │                         # FlanDetail, FlanFilters, FlanStars, LocationCombobox
@@ -177,6 +177,8 @@ pnpm test:watch   # run unit tests with vitest in watch mode
   **`Delivery`** = an imported invoice; **`CookEvent`** = a cooked recipe. `Product.packSize = null` means unknown:
   amounts are then a share of one pack, and `setPackSize()` converts them when the size becomes known.
 - `Ingredient.alwaysHave` → staples left out of recipe matching
+- `Tag.household` → not food: its recipes are left out of the default list and of "what we can cook" (`isHousehold()`)
+- `StockItem.noDate` → the owner said this pack has no date; `setExpiry()` only writes packs not yet dated
 
 ### Key Fields
 
@@ -204,6 +206,7 @@ pnpm test:watch   # run unit tests with vitest in watch mode
 - **Open Food Facts** goes through `lib/open-food-facts.ts` only (it caps requests per minute; show `OffCredit` wherever its data or photos appear); e2e uses `e2e/off-stub.mjs` via `OFF_BASE_URL`.
 - **Toasts via redirect flags.** Server actions redirect with `?saved=1` / `?created=1` (recipe update/create); delete redirects to `/recipes?deleted=1`. `components/shared/FlagToast` shows the toast and strips the flag.
 - **localStorage keys:** `foodyz:recent-recipes`, `recipe-progress-<slug>`, `recipe-steps-<slug>` (legacy, migrated into progress on first write), `recipe-draft-new` (new-recipe form autosave). Always wrap access in try/catch.
+- **Design.** `DESIGN.md` (tokens, rules) and `PRODUCT.md`. Use the token classes, never `gray-*` / `emerald-*` or faded `text-ink/*`; `src/__tests__/lib/theme-contrast.test.ts` guards contrast. Phones are iPhone 13 Pro and 14: keep `env(safe-area-inset-*)` padding.
 - **Single light theme — no dark mode.** Don't add `dark:` utilities or `prefers-color-scheme: dark` blocks; `globals.css` redefines `dark:` to a never-set `.dark` class so library dark styles stay inert.
 - **vaul pnpm patch** (`patches/vaul.patch`, registered in `pnpm-workspace.yaml`): forwards `modal` to Radix Dialog; needed by the non-modal `FlanSheet`. Drop when upstream fixes it. `packageManager` in `package.json` is pinned (`pnpm@11.5.0`).
 

@@ -48,7 +48,7 @@ components:
 
 # Design System: Foodyz
 
-Direction "Market", chosen 2026-12-27. Target system: code carries it once the design plan's PR 2 is merged.
+Direction "Market", chosen 2026-12-27, built 2026-12-28. Values live in `src/app/globals.css`.
 
 ## Overview
 **Creative North Star: "Market labels"**: calm white shelf, short bold labels that say what needs attention.
@@ -72,7 +72,8 @@ Bricolage Grotesque for headings and time tiles; Atkinson Hyperlegible Next for 
 
 ## Layout
 - Phone (<768px): four tabs (Recipes, Inventory, Flans, More); each screen's add action in its header.
-- 768–1023px: icon rail sidebar. ≥1024px: 224px labelled sidebar.
+- 768–1023px: icon rail sidebar, 300px flan panel. ≥1024px: 224px labelled sidebar, 360px panel, date panel beside the inventory.
+- Safe-area insets on every edge that touches the screen.
 - Rhythm 8 / 16 / 28px.
 
 ## Elevation & Depth

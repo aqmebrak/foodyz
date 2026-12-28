@@ -141,7 +141,7 @@ export function TagsClient({ tags }: TagsClientProps) {
 
   return (
     <div className="px-4 py-5 md:p-8 max-w-4xl">
-      <div className="flex items-center justify-between mb-6">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold text-ink">Tags</h1>
           <p className="text-sm text-muted-foreground mt-0.5">{tags.length} total</p>
@@ -188,7 +188,7 @@ export function TagsClient({ tags }: TagsClientProps) {
                     <TableCell className="whitespace-normal font-medium">
                       {tag.name}
                       {tag.household && (
-                        <span className="ml-2 rounded-full bg-panel px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                        <span className="block w-fit rounded-full bg-panel px-2 py-0.5 text-xs font-medium text-muted-foreground sm:ml-2 sm:inline">
                           Household
                         </span>
                       )}

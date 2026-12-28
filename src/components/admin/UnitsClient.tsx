@@ -141,7 +141,7 @@ export function UnitsClient({ units }: UnitsClientProps) {
 
   return (
     <div className="px-4 py-5 md:p-8 max-w-2xl">
-      <div className="flex items-center justify-between mb-6">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold text-ink">Units</h1>
           <p className="text-sm text-muted-foreground mt-0.5">{units.length} total</p>
@@ -177,7 +177,10 @@ export function UnitsClient({ units }: UnitsClientProps) {
             <TableHeader>
               <TableRow className="bg-panel">
                 <TableHead>Name</TableHead>
-                <TableHead>Abbreviation</TableHead>
+                <TableHead>
+                  <abbr title="Abbreviation" className="no-underline min-[375px]:hidden">Abbr.</abbr>
+                  <span className="max-[374px]:hidden">Abbreviation</span>
+                </TableHead>
                 <TableHead className="w-24 text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -185,7 +188,7 @@ export function UnitsClient({ units }: UnitsClientProps) {
               {shown.map((unit) => (
                 <Fragment key={unit.id}>
                   <TableRow>
-                    <TableCell className="font-medium">{unit.name}</TableCell>
+                    <TableCell className="whitespace-normal font-medium">{unit.name}</TableCell>
                     <TableCell className="text-muted-foreground text-sm">
                       {unitLabel(unit) || "—"}
                     </TableCell>

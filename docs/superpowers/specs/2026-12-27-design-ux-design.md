@@ -1,6 +1,6 @@
 # Design and UX refresh — design
 
-Status: approved 2026-12-28. Comes before inventory specs 3–5.
+Status: approved 2026-12-28, built the same day. Comes before inventory specs 3–5.
 Visual rules: [DESIGN.md](../../../DESIGN.md). Product facts: [PRODUCT.md](../../../PRODUCT.md).
 Mockups (direction A, sample data): [`2026-12-27-design-mockups/`](2026-12-27-design-mockups/), or the [canvas](https://claude.ai/artifact/QrekWuJiVvzvQhmpGjmC12) (rows B and C were rejected).
 
@@ -43,7 +43,8 @@ Values in DESIGN.md. Existing CSS variable names are kept, values change; new: `
 
 ### Inventory
 - **Add dates**: one pack at a time, in walking order (fridge, freezer, cupboard). Date or +3 days / +1 week / +1 month, then "Save and next"; "No date on this pack" (remembered); "Skip" (asked again later).
-- Phone: banner opens `/inventory/dates`. Desktop: panel beside the list.
+- Below 1024px: banner opens `/inventory/dates`. From 1024px: panel beside the list (at 768px it left the list 160px).
+- The pass never overwrites a pack that was dated elsewhere meanwhile.
 - No undo here; a wrong date is fixed from the item sheet.
 
 ### Admin lists

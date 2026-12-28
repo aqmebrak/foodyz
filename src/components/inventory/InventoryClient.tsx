@@ -172,7 +172,13 @@ export function InventoryClient({ items, ingredients, today, incomplete, initial
                           )}
                         </span>
                       </span>
-                      <span className={cn("shrink-0 text-right text-sm font-medium", DUE_PILL[group])}>
+                      <span
+                        className={cn(
+                          // On the narrowest phones a long label wraps rather than crush the name.
+                          "shrink-0 text-right text-sm font-medium max-[374px]:max-w-24 max-[374px]:text-center",
+                          DUE_PILL[group],
+                        )}
+                      >
                         {expiryLabel(item, today)}
                       </span>
                     </button>

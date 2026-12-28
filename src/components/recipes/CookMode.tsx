@@ -133,7 +133,7 @@ export function CookMode({ steps, ingredients, formatQty, progress, timers, onCl
       role="dialog"
       aria-modal="true"
       aria-label="Cooking mode"
-      className="fixed inset-0 z-[45] flex flex-col overscroll-contain bg-enamel pt-[env(safe-area-inset-top)] text-ink"
+      className="fixed inset-0 z-[45] flex flex-col overscroll-contain bg-enamel pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] text-ink"
     >
       {/* Top bar */}
       <div className="flex items-center gap-2 px-4 pt-2">
