@@ -1,5 +1,5 @@
 /* Foodyz service worker. Hand-written, classic script (no imports). */
-const VERSION = "v2";
+const VERSION = "v3";
 const SHELL = `foodyz-shell-${VERSION}`;
 const STATIC = `foodyz-static-${VERSION}`;
 const PAGES = `foodyz-pages-${VERSION}`;

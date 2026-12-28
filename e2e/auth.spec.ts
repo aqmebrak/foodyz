@@ -39,3 +39,13 @@ test.describe("Authenticated", () => {
     await expect(page).toHaveURL(/\/login/);
   });
 });
+
+test.describe("Login copy", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test("names the app, not an admin area", async ({ page }) => {
+    await page.goto("/login");
+    await expect(page.getByText("Foodyz", { exact: true })).toBeVisible();
+    await expect(page.getByText("Sign in to continue.")).toBeVisible();
+  });
+});

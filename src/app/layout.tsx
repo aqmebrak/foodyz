@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     default: "Foodyz",
     template: "%s | Foodyz",
   },
-  description: "Your recipes and flan map.",
+  description: "Recipes, food at home and flan map.",
   appleWebApp: {
     capable: true,
     title: "Foodyz",

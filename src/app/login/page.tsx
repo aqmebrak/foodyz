@@ -21,8 +21,8 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-muted/40">
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl">Foodyz Admin</CardTitle>
-          <CardDescription>Sign in to manage your recipes.</CardDescription>
+          <CardTitle className="text-2xl">Foodyz</CardTitle>
+          <CardDescription>Sign in to continue.</CardDescription>
         </CardHeader>
         <CardContent>
           <form action={formAction} className="flex flex-col gap-4">

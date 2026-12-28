@@ -21,7 +21,7 @@ test.describe("PWA assets", () => {
     const res = await request.get("/manifest.webmanifest", { maxRedirects: 0 });
     expect(res.status()).toBe(200);
     const json = await res.json();
-    expect(json.shortcuts).toHaveLength(2);
+    expect(json.shortcuts).toHaveLength(3);
   });
 
   test("lookalikes stay gated", async ({ page }) => {
