@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const css = readFileSync("src/app/globals.css", "utf8");
@@ -43,5 +43,16 @@ describe("theme contrast", () => {
 
   it.each(SURFACES)("control borders on %s are at least 3:1", (surface) => {
     expect(contrast("control", surface)).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe("hover feedback", () => {
+  const sources = readdirSync("src", { recursive: true, encoding: "utf8" }).filter(
+    (f) => f.endsWith(".tsx") && !f.startsWith("components/ui"),
+  );
+
+  // The page colour on a white card is invisible, and a lighter border than the resting one fades the control.
+  it.each(["hover:bg-enamel", "hover:border-ink/30"])("never uses %s", (cls) => {
+    expect(sources.filter((f) => readFileSync(`src/${f}`, "utf8").includes(cls))).toEqual([]);
   });
 });

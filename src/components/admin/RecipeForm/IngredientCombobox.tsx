@@ -164,7 +164,7 @@ export const IngredientCombobox = forwardRef<
   }
 
   const optionClass =
-    "flex min-h-11 w-full items-center gap-2 px-3 py-2 text-base text-left text-ink cursor-pointer transition-colors hover:bg-enamel active:bg-steam";
+    "flex min-h-11 w-full items-center gap-2 px-3 py-2 text-base text-left text-ink cursor-pointer transition-colors hover:bg-basil-tint active:bg-steam";
 
   const panel = (
     <>

@@ -39,7 +39,7 @@ export function FlanList({ flans, selectedId, onSelect, filtered = true }: FlanL
             type="button"
             onClick={() => onSelect(flan.id)}
             className={cn(
-              "flex min-h-[72px] w-full cursor-pointer items-center gap-3 px-4 py-2 text-left transition-colors hover:bg-enamel",
+              "flex min-h-[72px] w-full cursor-pointer items-center gap-3 px-4 py-2 text-left transition-colors hover:bg-basil-tint",
               flan.id === selectedId && "bg-enamel",
             )}
           >

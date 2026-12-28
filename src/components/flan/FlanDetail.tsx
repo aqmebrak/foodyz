@@ -19,7 +19,7 @@ export function FlanDetail({ flan, onBack }: FlanDetailProps) {
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-basil hover:bg-enamel"
+          className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-basil hover:bg-basil-tint"
         >
           <ArrowLeft className="size-4" />
           All flans

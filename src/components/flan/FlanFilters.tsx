@@ -13,7 +13,7 @@ interface FlanFiltersProps {
 
 const chipClass =
   "inline-flex h-11 shrink-0 cursor-pointer items-center justify-center rounded-full border px-4 text-sm font-medium shadow-sm transition-colors";
-const chipOff = "border-control bg-card text-ink hover:border-ink/30";
+const chipOff = "border-control bg-card text-ink hover:border-ink";
 const chipOn = "border-basil bg-basil text-on-basil";
 
 export function FlanFilters({ value, onChange }: FlanFiltersProps) {

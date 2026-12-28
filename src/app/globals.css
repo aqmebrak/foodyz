@@ -181,8 +181,14 @@
   }
 }
 
-/* iOS zooms on focus below 16px. */
+/* Fingers: 44px targets on shadcn controls, and 16px text so iOS doesn't zoom on focus. */
 @media (pointer: coarse) {
+  [data-slot="input"],
+  [data-slot="select-trigger"],
+  [data-slot="button"]:not([data-size^="icon"]) {
+    min-height: 44px;
+  }
+
   input:not([type="checkbox"]),
   select,
   textarea {

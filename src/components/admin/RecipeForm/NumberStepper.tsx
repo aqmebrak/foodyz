@@ -20,7 +20,7 @@ interface NumberStepperProps {
 }
 
 const buttonClass =
-  "flex size-11 shrink-0 items-center justify-center rounded-lg border border-control bg-card text-ink transition-colors hover:bg-enamel active:bg-steam disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-basil";
+  "flex size-11 shrink-0 items-center justify-center rounded-lg border border-control bg-card text-ink transition-colors hover:bg-basil-tint active:bg-steam disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-basil";
 
 export function NumberStepper({
   id,

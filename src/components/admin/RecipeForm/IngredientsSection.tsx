@@ -39,7 +39,7 @@ interface IngredientsSectionProps {
 }
 
 const iconButton =
-  "flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-enamel hover:text-ink active:bg-steam disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-basil";
+  "flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-basil-tint hover:text-ink active:bg-steam disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-basil";
 
 function NotesField({
   control,
@@ -70,7 +70,7 @@ function NotesField({
           <button
             type="button"
             onClick={() => setRevealed(true)}
-            className="flex h-11 items-center rounded-lg px-2 text-sm font-medium text-basil hover:bg-enamel focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-basil"
+            className="flex h-11 items-center rounded-lg px-2 text-sm font-medium text-basil hover:bg-basil-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-basil"
           >
             Add note
           </button>

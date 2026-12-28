@@ -101,7 +101,7 @@ export default async function RecipePage({
             <Link
               href={`/recipes/${recipe.slug}/edit`}
               aria-label="Edit recipe"
-              className="flex size-11 shrink-0 items-center justify-center rounded-full border border-control bg-card text-ink transition-colors hover:bg-enamel"
+              className="flex size-11 shrink-0 items-center justify-center rounded-full border border-control bg-card text-ink transition-colors hover:bg-basil-tint"
             >
               <Pencil className="size-5" />
             </Link>
