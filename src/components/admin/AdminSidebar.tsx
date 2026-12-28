@@ -50,7 +50,7 @@ function SidebarNav() {
   return (
     <>
       <div className="flex px-5 py-5 border-b border-steam md:justify-center lg:justify-start">
-        <Link href="/recipes" className="flex items-center gap-2.5">
+        <Link href="/recipes" className="flex min-h-11 min-w-11 items-center justify-center gap-2.5 lg:justify-start">
           <UtensilsCrossed className="w-5 h-5 text-basil" />
           <span className={cn("font-bold text-ink text-base tracking-tight", labelClass)}>Foodyz</span>
         </Link>
@@ -108,7 +108,7 @@ function SidebarNav() {
 
 export function AdminSidebar() {
   return (
-    <aside className="hidden md:flex md:w-[76px] lg:w-56 h-screen sticky top-0 self-start overflow-y-auto bg-panel flex-col shrink-0">
+    <aside className="hidden md:flex md:w-[calc(76px+env(safe-area-inset-left))] lg:w-[calc(14rem+env(safe-area-inset-left))] pl-[env(safe-area-inset-left)] h-screen sticky top-0 self-start overflow-y-auto bg-panel flex-col shrink-0">
       <SidebarNav />
     </aside>
   );

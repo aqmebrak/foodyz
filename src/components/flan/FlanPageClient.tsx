@@ -118,7 +118,7 @@ export function FlanPageClient({ flans, locations = [], readOnly = false }: Flan
           <div
             id="flan-fab-slot"
             className={cn(
-              "pointer-events-none absolute right-4 z-20 transition-[bottom] duration-200 motion-reduce:transition-none md:bottom-4 md:right-[316px] lg:right-[376px]",
+              "pointer-events-none absolute right-4 z-20 transition-[bottom] duration-200 motion-reduce:transition-none md:bottom-[max(1rem,env(safe-area-inset-bottom))] md:right-[316px] lg:right-[376px]",
               mobileSheet && snapIndex >= 2 && "hidden",
             )}
             style={fabBottom !== null ? { bottom: fabBottom } : undefined}

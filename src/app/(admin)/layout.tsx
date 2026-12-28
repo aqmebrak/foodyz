@@ -15,7 +15,7 @@ export default function AdminLayout({
   return (
     <div className="flex min-h-screen bg-background">
       <AdminSidebar />
-      <main className="min-w-0 flex-1 pb-[var(--tabbar-h)] md:pb-0">{children}</main>
+      <main className="min-w-0 flex-1 pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pb-[var(--tabbar-h)] md:pl-0 md:pb-0">{children}</main>
       <BottomTabBar />
       <NavigationTracker />
       <Suspense>

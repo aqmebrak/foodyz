@@ -230,7 +230,7 @@ export function RecipeClientContent({
 
       {/* Sticky start-cooking bar: sits above the mobile tab bar */}
       {steps.length > 0 && (
-        <div className="sticky bottom-[var(--tabbar-h)] z-20 -mx-4 mt-6 border-t border-steam bg-enamel/95 px-4 py-3 backdrop-blur md:bottom-0 md:mx-0 md:rounded-t-2xl md:border-x">
+        <div className="sticky bottom-[var(--tabbar-h)] z-20 -mx-4 mt-6 border-t border-steam bg-enamel/95 px-4 py-3 backdrop-blur md:bottom-0 md:pb-[max(0.75rem,env(safe-area-inset-bottom))] md:mx-0 md:rounded-t-2xl md:border-x">
           <div className="flex gap-3">
           {!cookModeOpen && (
             <TimerBarChip timers={timers.timers} onOpen={() => setCookModeOpen(true)} />

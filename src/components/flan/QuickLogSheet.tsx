@@ -411,7 +411,7 @@ export function QuickLogSheet({ open, onOpenChange, locations, isMobile }: Quick
             "fixed z-[60] flex flex-col bg-enamel outline-none",
             isMobile
               ? "inset-x-0 bottom-0 top-3 rounded-t-2xl"
-              : "inset-y-0 right-0 w-[420px] max-w-full border-l border-steam",
+              : "inset-y-0 right-0 w-[420px] max-w-full border-l border-steam pr-[env(safe-area-inset-right)]",
           )}
         >
           <QuickLogForm
