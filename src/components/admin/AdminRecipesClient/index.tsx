@@ -10,6 +10,7 @@ import { useRecentRecipes } from "@/hooks/use-recent-recipes";
 import type { MealSummary } from "@/lib/meal-summary";
 import {
   clearSheetFilters,
+  countActiveFilters,
   countVisible,
   filterRecipes,
   hasAnyFilter,
@@ -27,11 +28,13 @@ import type { Recipe } from "./types";
 interface AdminRecipesClientProps {
   recipes: Recipe[];
   meal: MealSummary;
+  /** There is food at home, so the meal question is worth asking. */
+  stocked: boolean;
   /** Packs at home not linked to an ingredient: recipes can't see them. */
   unlinked: number;
 }
 
-export function AdminRecipesClient({ recipes, meal, unlinked }: AdminRecipesClientProps) {
+export function AdminRecipesClient({ recipes, meal, stocked, unlinked }: AdminRecipesClientProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
@@ -45,6 +48,9 @@ export function AdminRecipesClient({ recipes, meal, unlinked }: AdminRecipesClie
   );
   const filtered = useMemo(() => filterRecipes(recipes, filters), [recipes, filters]);
   const filtersActive = hasAnyFilter(filters);
+  // Nothing narrows the list but "what we can cook": only then is an empty list the stock's doing.
+  const onlyHome =
+    filters.home && !filters.q.trim() && !filters.tag && countActiveFilters({ ...filters, drafts: false }) === 0;
   const recent = useMemo(
     () =>
       recentSlugs
@@ -101,7 +107,7 @@ export function AdminRecipesClient({ recipes, meal, unlinked }: AdminRecipesClie
         {newRecipeButton}
       </div>
 
-      {(meal.count > 0 || filters.home) && (
+      {(stocked || filters.home) && (
         <MealPanel summary={meal} active={filters.home} onToggle={() => patchFilters({ home: !filters.home })} />
       )}
 
@@ -128,11 +134,11 @@ export function AdminRecipesClient({ recipes, meal, unlinked }: AdminRecipesClie
               <p className="text-base text-ink/70">
                 {filters.q.trim()
                   ? `No recipes match “${filters.q.trim()}”`
-                  : filters.home
+                  : onlyHome
                     ? "Nothing to cook from what’s at home"
                     : "No recipes match these filters"}
               </p>
-              {filters.home && unlinked > 0 && (
+              {onlyHome && unlinked > 0 && (
                 <Link
                   href="/inventory?filter=unlinked"
                   className="mt-1 inline-flex min-h-11 items-center text-base font-medium text-basil underline underline-offset-4"

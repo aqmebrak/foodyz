@@ -210,8 +210,9 @@ export async function setExpiry(id: string, data: SetExpiryValues): Promise<{ er
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid data" };
   const { expiresAt, dateKind } = parsed.data;
   try {
-    await db.stockItem.update({
-      where: { id },
+    // Only a pack nobody has spoken for: a stale screen must not erase a date saved elsewhere.
+    const { count } = await db.stockItem.updateMany({
+      where: { id, expiresAt: null, noDate: false },
       data: {
         expiresAt: toDate(expiresAt),
         dateKind: expiresAt ? (dateKind ?? "BEST_BEFORE") : null,
@@ -219,7 +220,7 @@ export async function setExpiry(id: string, data: SetExpiryValues): Promise<{ er
       },
     });
     revalidateStock();
-    return {};
+    return count === 0 ? { error: "This pack was already dated." } : {};
   } catch (e) {
     return fail(e, "Could not save. Try again.");
   }

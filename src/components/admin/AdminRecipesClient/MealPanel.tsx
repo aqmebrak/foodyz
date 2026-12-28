@@ -27,7 +27,7 @@ export function MealPanel({ summary, active, onToggle }: MealPanelProps) {
     >
       <div className="min-w-0">
         <h2 className="font-display text-lg font-bold leading-tight">
-          {active ? "Showing what we can cook" : "Cook with what we have"}
+          {active ? "Showing what we can cook" : summary.count > 0 ? "Cook with what we have" : "Nothing to cook yet"}
         </h2>
         {summary.count > 0 && <p className="mt-0.5 text-sm font-semibold">{describe(summary)}</p>}
       </div>

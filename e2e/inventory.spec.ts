@@ -40,6 +40,17 @@ async function removeAll(page: Page, name: string) {
   }
 }
 
+/**
+ * Removes the one pack with this name. Unlike removeAll, waits for the list: counting right after
+ * navigation can read 0 and silently remove nothing.
+ */
+async function removeAdded(page: Page, name: string) {
+  await page.goto("/inventory");
+  await row(page, name).getByRole("button").click();
+  await page.getByRole("button", { name: "Added by mistake: remove" }).click();
+  await expect(row(page, name)).toHaveCount(0);
+}
+
 test("dates the packs that have none, one at a time", async ({ page }) => {
   const first = `E2E Date A ${run}`;
   const second = `E2E Date B ${run}`;
@@ -48,6 +59,12 @@ test("dates the packs that have none, one at a time", async ({ page }) => {
 
   await page.goto("/inventory");
   await expect(page.getByRole("complementary", { name: "Add missing dates" })).toBeVisible();
+
+  // Tablet: the list keeps the full width, the pass is one tap away.
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await expect(page.getByRole("complementary", { name: "Add missing dates" })).toBeHidden();
+  await expect(page.getByRole("link", { name: "Add dates" })).toBeVisible();
+  expect((await row(page, first).boundingBox())!.width).toBeGreaterThan(400);
 
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByText("2 packs have no date")).toBeVisible();
@@ -68,8 +85,8 @@ test("dates the packs that have none, one at a time", async ({ page }) => {
   await expect(page.getByText(/have no date|has no date/)).toHaveCount(0);
 
   await page.setViewportSize({ width: 1280, height: 720 });
-  await removeAll(page, first);
-  await removeAll(page, second);
+  await removeAdded(page, first);
+  await removeAdded(page, second);
 });
 
 test("adds packs by hand, uses some, throws the rest away", async ({ page }) => {
@@ -155,7 +172,23 @@ test("an empty meal list points at the packs that are not linked", async ({ page
   await expect(page).toHaveURL(/\/inventory\?filter=unlinked$/);
   await expect(page.getByRole("button", { name: /^Not linked \(\d+\)$/ })).toHaveAttribute("aria-pressed", "true");
 
-  await removeAll(page, name);
+  await removeAdded(page, name);
+});
+
+test("the meal panel stays when nothing is cookable, and filters don't blame the stock", async ({ page }) => {
+  const name = `E2E Alone ${run}`;
+  await addByHand(page, name, "100");
+
+  await page.goto("/recipes");
+  await expect(page.getByText("Nothing to cook yet")).toBeVisible();
+  await page.getByRole("button", { name: "Show", exact: true }).click();
+  await expect(page.getByText("Nothing to cook from what’s at home")).toBeVisible();
+
+  await page.goto("/recipes?home=1&diff=HARD");
+  await expect(page.getByText("No recipes match these filters")).toHaveCount(1);
+  await expect(page.getByRole("link", { name: /linked to an ingredient/ })).toHaveCount(0);
+
+  await removeAdded(page, name);
 });
 
 test("the meal panel filters the list to what can be cooked", async ({ page }) => {
@@ -184,7 +217,7 @@ test("the meal panel filters the list to what can be cooked", async ({ page }) =
   await page.getByRole("button", { name: "Show all" }).click();
   await expect(page).not.toHaveURL(/home=1/);
 
-  await removeAll(page, flour);
+  await removeAdded(page, flour);
   await page.goto(`${recipeUrl}/edit`);
   await page.getByRole("button", { name: "Delete recipe" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();

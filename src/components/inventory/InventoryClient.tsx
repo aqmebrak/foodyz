@@ -71,8 +71,8 @@ export function InventoryClient({ items, ingredients, today, incomplete, initial
   ];
 
   return (
-    <div className={cn("mx-auto w-full px-4 pb-6 pt-5 md:p-8", undated > 0 ? "max-w-3xl md:max-w-6xl" : "max-w-3xl")}>
-      <div className={cn(undated > 0 && "md:flex md:items-start md:gap-7")}>
+    <div className={cn("mx-auto w-full px-4 pb-6 pt-5 md:p-8", undated > 0 ? "max-w-3xl lg:max-w-6xl" : "max-w-3xl")}>
+      <div className={cn(undated > 0 && "lg:flex lg:items-start lg:gap-7")}>
       <div className="min-w-0 flex-1">
       <div className="flex items-end justify-between gap-3">
         <div>
@@ -91,7 +91,7 @@ export function InventoryClient({ items, ingredients, today, incomplete, initial
       {incomplete > 0 && <IncompleteNotice count={incomplete} />}
 
       {undated > 0 && (
-        <div className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-control bg-card px-4 py-2.5 md:hidden">
+        <div className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-control bg-card px-4 py-2.5 lg:hidden">
           <span className="text-sm font-bold text-ink">
             {undated === 1 ? "1 pack has no date" : `${undated} packs have no date`}
           </span>
@@ -189,7 +189,7 @@ export function InventoryClient({ items, ingredients, today, incomplete, initial
       {undated > 0 && (
         <aside
           aria-label="Add missing dates"
-          className="sticky top-6 hidden w-[340px] shrink-0 rounded-lg border border-steam bg-card p-5 md:block"
+          className="sticky top-6 hidden w-[340px] shrink-0 rounded-lg border border-steam bg-card p-5 lg:block"
         >
           <h2 className="mb-2 font-display text-xl font-bold text-ink">Add missing dates</h2>
           <DatePass items={items} today={today} />

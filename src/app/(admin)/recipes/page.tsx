@@ -33,7 +33,7 @@ export default async function AdminRecipesPage({ searchParams }: RecipesPageProp
 
   return (
     <Suspense>
-      <AdminRecipesClient recipes={recipes} meal={mealSummary(recipes, packs, today)} unlinked={unlinked} />
+      <AdminRecipesClient recipes={recipes} meal={mealSummary(recipes, packs, today)} stocked={items.length > 0} unlinked={unlinked} />
     </Suspense>
   );
 }

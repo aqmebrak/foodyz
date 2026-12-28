@@ -8,13 +8,14 @@ vi.mock("@/lib/db", () => ({
   db: {
     $transaction: vi.fn(),
     product: { findUnique: vi.fn(), findMany: vi.fn() },
-    stockItem: { update: vi.fn() },
+    stockItem: { update: vi.fn(), updateMany: vi.fn() },
     delivery: { findUnique: vi.fn() },
   },
 }));
 
 const { auth } = await import("@/lib/auth");
 const { db } = await import("@/lib/db");
+const { revalidatePath } = await import("next/cache");
 const session = vi.mocked(auth as unknown as () => Promise<unknown>);
 
 const line = { packs: 1, weight: null, location: "FRIDGE", expiresAt: null, dateKind: null } as const;
@@ -79,20 +80,34 @@ describe("validation", () => {
 
 describe("expiry dates", () => {
   const written = () => vi.mocked(db.stockItem.update).mock.calls[0][0].data;
+  const passed = () => vi.mocked(db.stockItem.updateMany).mock.calls[0][0]!;
+
+  beforeEach(() => {
+    vi.mocked(db.stockItem.updateMany).mockResolvedValue({ count: 1 });
+  });
 
   it("remembers that a pack carries no date", async () => {
     await inventory.setExpiry("s", { expiresAt: null, dateKind: null });
-    expect(written()).toMatchObject({ expiresAt: null, dateKind: null, noDate: true });
+    expect(passed().data).toMatchObject({ expiresAt: null, dateKind: null, noDate: true });
   });
 
   it("clears that mark once a date is given, best before by default", async () => {
     await inventory.setExpiry("s", { expiresAt: "2027-01-05", dateKind: null });
-    expect(written()).toMatchObject({ dateKind: "BEST_BEFORE", noDate: false, expiresAt: new Date("2027-01-05T00:00:00Z") });
+    expect(passed().data).toMatchObject({ dateKind: "BEST_BEFORE", noDate: false, expiresAt: new Date("2027-01-05T00:00:00Z") });
   });
 
   it("refuses an impossible date", async () => {
     expect(await inventory.setExpiry("s", { expiresAt: "2027-02-31", dateKind: null })).toHaveProperty("error");
-    expect(db.stockItem.update).not.toHaveBeenCalled();
+    expect(db.stockItem.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("never overwrites what was said about the pack elsewhere", async () => {
+    vi.mocked(db.stockItem.updateMany).mockResolvedValue({ count: 0 });
+    expect(await inventory.setExpiry("s", { expiresAt: null, dateKind: null })).toEqual({
+      error: "This pack was already dated.",
+    });
+    expect(passed().where).toEqual({ id: "s", expiresAt: null, noDate: false });
+    expect(revalidatePath).toHaveBeenCalledWith("/inventory/dates");
   });
 
   it("editing a pack with a date clears the mark, without one leaves it alone", async () => {

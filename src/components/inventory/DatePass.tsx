@@ -69,7 +69,8 @@ function PackForm({ item, today, onSaved, onSkip }: PackFormProps) {
     setBusy(true);
     try {
       const result = await setExpiry(item.id, { expiresAt, dateKind: expiresAt ? expiry.dateKind : null });
-      if (result.error) setError(result.error);
+      // A toast: after "already dated" this pack leaves the queue, and its form with it.
+      if (result.error) toast.error(result.error);
       else {
         toast.success("Saved");
         onSaved();
