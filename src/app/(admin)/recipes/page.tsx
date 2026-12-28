@@ -4,7 +4,9 @@ import { Suspense } from "react";
 
 import { getAllRecipesAdmin } from "@/actions/recipe";
 import { AdminRecipesClient } from "@/components/admin/AdminRecipesClient";
-import { getUsableStock } from "@/lib/inventory";
+import { todayInParis } from "@/lib/expiry";
+import { getInventory, toUsableStock } from "@/lib/inventory";
+import { mealSummary } from "@/lib/meal-summary";
 import { computeAvailability, groupStock } from "@/lib/recipe-availability";
 
 export const metadata: Metadata = { title: "Recipes — Admin" };
@@ -18,7 +20,10 @@ export default async function AdminRecipesPage({ searchParams }: RecipesPageProp
   const { recipe: slug } = await searchParams;
   if (typeof slug === "string" && slug) redirect(`/recipes/${encodeURIComponent(slug)}`);
 
-  const [rows, packs] = await Promise.all([getAllRecipesAdmin(), getUsableStock()]);
+  const [rows, items] = await Promise.all([getAllRecipesAdmin(), getInventory()]);
+  const today = todayInParis();
+  const packs = toUsableStock(items, today);
+  const unlinked = items.filter((i) => !i.product.ingredientId).length;
   const stock = groupStock(packs);
   const recipes = rows.map((recipe) => {
     if (packs.length === 0) return recipe;
@@ -28,7 +33,7 @@ export default async function AdminRecipesPage({ searchParams }: RecipesPageProp
 
   return (
     <Suspense>
-      <AdminRecipesClient recipes={recipes} />
+      <AdminRecipesClient recipes={recipes} meal={mealSummary(recipes, packs, today)} stocked={items.length > 0} unlinked={unlinked} />
     </Suspense>
   );
 }

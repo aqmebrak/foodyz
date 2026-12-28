@@ -89,23 +89,27 @@ interface ExpiryFieldProps {
   value: ExpiryValue;
   onChange: (v: ExpiryValue) => void;
   today: string;
+  /** Needed when two date fields can be on the page at once. */
+  id?: string;
+  /** The date pass has its own, explicit "no date" button. */
+  hideNoDate?: boolean;
 }
 
-export function ExpiryField({ value, onChange, today }: ExpiryFieldProps) {
+export function ExpiryField({ value, onChange, today, id = "stock-expiry", hideNoDate }: ExpiryFieldProps) {
   const shortcuts = [
     { label: "+3 days", date: addDays(today, 3) },
     { label: "+1 week", date: addDays(today, 7) },
     { label: "+1 month", date: addMonths(today, 1) },
-    { label: "No date", date: "" },
+    ...(hideNoDate ? [] : [{ label: "No date", date: "" }]),
   ];
   return (
     <div className="space-y-3">
       <div>
-        <label htmlFor="stock-expiry" className={labelClass}>
+        <label htmlFor={id} className={labelClass}>
           Expiry date
         </label>
         <input
-          id="stock-expiry"
+          id={id}
           type="date"
           value={value.expiresAt}
           onChange={(e) => onChange({ ...value, expiresAt: e.target.value })}

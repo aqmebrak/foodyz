@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { isStoreCode, normalizeBarcode } from "@/lib/barcode";
-import { addDays, addMonths, daysUntil, expiryGroup, isUnsafe, todayInParis } from "@/lib/expiry";
+import { addDays, addMonths, datePassQueue, daysUntil, expiryGroup, isUnsafe, todayInParis } from "@/lib/expiry";
 import { confidentIngredient, suggestIngredient } from "@/lib/ingredient-match";
 import { formatAmount, formatStock, parseQuantityText, toBaseAmount } from "@/lib/units";
 
@@ -75,5 +75,26 @@ describe("ingredient guesses", () => {
     expect(confidentIngredient("Avocat Hass Bio", list)?.id).toBe("avocat");
     expect(suggestIngredient("Compote pomme", list)?.id).toBe("pomme");
     expect(confidentIngredient("Compote pomme", list)).toBeNull();
+  });
+});
+
+describe("datePassQueue", () => {
+  const pack = (name: string, location: "FRIDGE" | "FREEZER" | "CUPBOARD", expiresAt: string | null = null, noDate = false) => ({
+    location,
+    expiresAt,
+    noDate,
+    product: { name },
+  });
+
+  it("holds the packs still to date, in the order you walk past them", () => {
+    const queue = datePassQueue([
+      pack("riz", "CUPBOARD"),
+      pack("yaourt", "FRIDGE"),
+      pack("petits pois", "FREEZER"),
+      pack("beurre", "FRIDGE"),
+      pack("lait", "FRIDGE", "2027-01-01"),
+      pack("bananes", "CUPBOARD", null, true),
+    ]);
+    expect(queue.map((p) => p.product.name)).toEqual(["beurre", "yaourt", "petits pois", "riz"]);
   });
 });

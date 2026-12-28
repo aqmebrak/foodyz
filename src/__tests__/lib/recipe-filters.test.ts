@@ -6,6 +6,7 @@ import {
   countVisible,
   type FilterableRecipe,
   filterRecipes,
+  isHousehold,
   parseFilters,
   pushRecent,
   serializeFilters,
@@ -115,5 +116,34 @@ describe("with what we have", () => {
   });
   it("survives a reload", () => {
     expect(parseFilters(new URLSearchParams(serializeFilters({ ...none, home: true }))).home).toBe(true);
+  });
+});
+
+describe("household recipes", () => {
+  const lessive = r({
+    title: "Lessive",
+    tags: [{ tag: { name: "Maison", household: true } }],
+    availability: { level: "ready", missing: [], firstExpiry: null },
+  });
+  const soupe = r({ title: "Soupe", tags: [{ tag: { name: "Salé", household: false } }] });
+  const titles = (f: Partial<typeof none>) => filterRecipes([lessive, soupe], { ...none, ...f }).map((x) => x.title);
+
+  it("are recognised by any household tag", () => {
+    expect([lessive, soupe].map(isHousehold)).toEqual([true, false]);
+  });
+
+  it("are left out of the default list and its count", () => {
+    expect(titles({})).toEqual(["Soupe"]);
+    expect(countVisible([lessive, soupe], false)).toBe(1);
+  });
+
+  it("show up when searched by name or picked by tag", () => {
+    expect(titles({ q: "lessive" })).toEqual(["Lessive"]);
+    expect(titles({ tag: "Maison" })).toEqual(["Lessive"]);
+  });
+
+  it("are never a meal, even when searched", () => {
+    expect(titles({ home: true })).toEqual([]);
+    expect(titles({ home: true, q: "lessive" })).toEqual([]);
   });
 });

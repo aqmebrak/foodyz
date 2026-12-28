@@ -7,8 +7,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { useRecentRecipes } from "@/hooks/use-recent-recipes";
+import type { MealSummary } from "@/lib/meal-summary";
 import {
   clearSheetFilters,
+  countActiveFilters,
   countVisible,
   filterRecipes,
   hasAnyFilter,
@@ -17,6 +19,7 @@ import {
   serializeFilters,
 } from "@/lib/recipe-filters";
 
+import { MealPanel } from "./MealPanel";
 import { RecentRecipes } from "./RecentRecipes";
 import { RecipeFilters } from "./RecipeFilters";
 import { RecipeRow } from "./RecipeRow";
@@ -24,9 +27,14 @@ import type { Recipe } from "./types";
 
 interface AdminRecipesClientProps {
   recipes: Recipe[];
+  meal: MealSummary;
+  /** There is food at home, so the meal question is worth asking. */
+  stocked: boolean;
+  /** Packs at home not linked to an ingredient: recipes can't see them. */
+  unlinked: number;
 }
 
-export function AdminRecipesClient({ recipes }: AdminRecipesClientProps) {
+export function AdminRecipesClient({ recipes, meal, stocked, unlinked }: AdminRecipesClientProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
@@ -40,6 +48,9 @@ export function AdminRecipesClient({ recipes }: AdminRecipesClientProps) {
   );
   const filtered = useMemo(() => filterRecipes(recipes, filters), [recipes, filters]);
   const filtersActive = hasAnyFilter(filters);
+  // Nothing narrows the list but "what we can cook": only then is an empty list the stock's doing.
+  const onlyHome =
+    filters.home && !filters.q.trim() && !filters.tag && countActiveFilters({ ...filters, drafts: false }) === 0;
   const recent = useMemo(
     () =>
       recentSlugs
@@ -96,9 +107,12 @@ export function AdminRecipesClient({ recipes }: AdminRecipesClientProps) {
         {newRecipeButton}
       </div>
 
+      {(stocked || filters.home) && (
+        <MealPanel summary={meal} active={filters.home} onToggle={() => patchFilters({ home: !filters.home })} />
+      )}
+
       <RecipeFilters
         filters={filters}
-        showHome={filters.home || recipes.some((r) => r.availability)}
         tags={uniqueTags}
         resultCount={filtered.length}
         onChange={patchFilters}
@@ -118,12 +132,26 @@ export function AdminRecipesClient({ recipes }: AdminRecipesClientProps) {
           {filtered.length === 0 ? (
             <div className="py-16 text-center">
               <p className="text-base text-ink/70">
-                {filters.q.trim() ? `No recipes match “${filters.q.trim()}”` : "No recipes match these filters"}
+                {filters.q.trim()
+                  ? `No recipes match “${filters.q.trim()}”`
+                  : onlyHome
+                    ? "Nothing to cook from what’s at home"
+                    : "No recipes match these filters"}
               </p>
+              {onlyHome && unlinked > 0 && (
+                <Link
+                  href="/inventory?filter=unlinked"
+                  className="mt-1 inline-flex min-h-11 items-center text-base font-medium text-basil underline underline-offset-4"
+                >
+                  {unlinked === 1
+                    ? "1 pack isn’t linked to an ingredient"
+                    : `${unlinked} packs aren’t linked to an ingredient`}
+                </Link>
+              )}
               <Button
                 type="button"
                 variant="outline"
-                className="mt-4 h-12 rounded-lg px-6 text-base"
+                className="mx-auto mt-4 flex h-12 rounded-lg px-6 text-base"
                 onClick={clearFilters}
               >
                 Clear filters

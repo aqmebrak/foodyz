@@ -15,6 +15,8 @@ export interface InventoryItem {
   remaining: number;
   expiresAt: string | null;
   dateKind: DateKind | null;
+  /** The owner said this pack carries no date. */
+  noDate: boolean;
   product: {
     id: string;
     barcode: string | null;
@@ -42,6 +44,7 @@ export async function getInventory(): Promise<InventoryItem[]> {
       remaining: true,
       expiresAt: true,
       dateKind: true,
+      noDate: true,
       product: {
         select: {
           id: true,
@@ -65,9 +68,7 @@ export async function countIncompleteProducts(): Promise<number> {
 }
 
 /** Packs recipes can use: linked to an ingredient and not past a "use by" date. */
-export async function getUsableStock(): Promise<StockPack[]> {
-  const today = todayInParis();
-  const items = await getInventory();
+export function toUsableStock(items: InventoryItem[], today: string): StockPack[] {
   return items.flatMap((i) =>
     i.product.ingredientId && !isUnsafe(i, today)
       ? [
@@ -83,4 +84,8 @@ export async function getUsableStock(): Promise<StockPack[]> {
         ]
       : [],
   );
+}
+
+export async function getUsableStock(): Promise<StockPack[]> {
+  return toUsableStock(await getInventory(), todayInParis());
 }

@@ -177,6 +177,24 @@ test.describe("Units", () => {
   });
 });
 
+test.describe("Household tags", () => {
+  test("a tag can be marked as household, not food", async ({ page }) => {
+    const name = `${prefix} Household ${runId}`;
+    await page.goto("/tags");
+    await page.getByRole("button", { name: "New tag" }).click();
+    await page.getByLabel("Name").fill(name);
+    await page.getByRole("switch", { name: "Household (not food)" }).click();
+    await submitAndWait(page, "Create tag");
+    await expect(row(page, name)).toContainText("Household");
+
+    await page.reload();
+    await row(page, name).getByRole("button").first().click(); // pencil icon
+    await expect(page.getByRole("switch", { name: "Household (not food)" })).toBeChecked();
+    await page.getByRole("button", { name: "Cancel" }).click();
+    await deleteRow(page, name);
+  });
+});
+
 test.describe("Lists on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 

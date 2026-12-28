@@ -67,12 +67,12 @@ model Recipe {
   slug          String             @unique
   description   String?
   instructions  String
-  prepTime      Int                // in minutes
-  cookTime      Int                // in minutes
+  prepTime      Int // in minutes
+  cookTime      Int // in minutes
   servings      Int
   difficulty    Difficulty         @default(EASY)
   published     Boolean            @default(false)
-  featuredImage String?            // Vercel blob url
+  featuredImage String? // Vercel blob url
   ingredients   RecipeIngredient[]
   tags          RecipeTag[]
   images        RecipeImage[]
@@ -82,16 +82,16 @@ model Recipe {
 }
 
 model Ingredient {
-  id        String             @id @default(cuid())
-  name      String             @unique
-  slug      String             @unique
-  recipes   RecipeIngredient[]
-  units     IngredientUnit[]
-  products  Product[]
+  id         String             @id @default(cuid())
+  name       String             @unique
+  slug       String             @unique
+  recipes    RecipeIngredient[]
+  units      IngredientUnit[]
+  products   Product[]
   /// Always at home (water, salt...): never counted as missing, never tracked in stock.
-  alwaysHave Boolean           @default(false)
-  createdAt DateTime           @default(now())
-  updatedAt DateTime           @updatedAt
+  alwaysHave Boolean            @default(false)
+  createdAt  DateTime           @default(now())
+  updatedAt  DateTime           @updatedAt
 }
 
 model Unit {
@@ -133,10 +133,12 @@ model IngredientUnit {
 }
 
 model Tag {
-  id      String      @id @default(cuid())
-  name    String      @unique
-  slug    String      @unique
-  recipes RecipeTag[]
+  id        String      @id @default(cuid())
+  name      String      @unique
+  slug      String      @unique
+  /// Not food (cleaning, cosmetics): its recipes stay out of meal choice.
+  household Boolean     @default(false)
+  recipes   RecipeTag[]
 }
 
 // Junction: Recipe ↔ Tag
@@ -152,7 +154,7 @@ model RecipeTag {
 model RecipeImage {
   id         String   @id @default(cuid())
   recipeId   String
-  url        String   // relative path: /images/recipes/<file>
+  url        String // relative path: /images/recipes/<file>
   alt        String?
   order      Int      @default(0)
   isFeatured Boolean  @default(false)
@@ -163,24 +165,24 @@ model RecipeImage {
 model PastryLocation {
   id        String   @id @default(cuid())
   name      String
-  mapsUrl   String   // full Google Maps URL
+  mapsUrl   String // full Google Maps URL
   flans     Flan[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
 model Flan {
-  id         String          @id @default(cuid())
+  id         String         @id @default(cuid())
   name       String
   locationId String
-  location   PastryLocation  @relation(fields: [locationId], references: [id])
-  photoUrl   String?         // Vercel Blob URL
-  rating     Float           @default(0)
-  tried      Boolean         @default(false)
+  location   PastryLocation @relation(fields: [locationId], references: [id])
+  photoUrl   String? // Vercel Blob URL
+  rating     Float          @default(0)
+  tried      Boolean        @default(false)
   triedAt    DateTime?
   comment    String?
-  createdAt  DateTime        @default(now())
-  updatedAt  DateTime        @updatedAt
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
 }
 
 // ---------------------------------------------------------------------------
@@ -230,6 +232,8 @@ model StockItem {
   remaining  Float
   expiresAt  DateTime?       @db.Date
   dateKind   DateKind?
+  /// The owner said this pack carries no date: don't ask again.
+  noDate     Boolean         @default(false)
   finishedAt DateTime? // set when nothing is left
   deliveryId String?
   delivery   Delivery?       @relation(fields: [deliveryId], references: [id], onDelete: SetNull)

@@ -50,6 +50,13 @@ const stockFields = {
   dateKind: z.enum(DATE_KINDS).nullable(),
 };
 
+export const setExpirySchema = z.object({
+  expiresAt: stockFields.expiresAt,
+  dateKind: stockFields.dateKind,
+});
+
+export type SetExpiryValues = z.infer<typeof setExpirySchema>;
+
 export const addStockSchema = z
   .object({
     productId: idSchema.optional(),

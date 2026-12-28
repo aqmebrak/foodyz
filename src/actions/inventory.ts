@@ -23,6 +23,8 @@ import {
   cookSchema,
   type CookValues,
   idSchema,
+  setExpirySchema,
+  type SetExpiryValues,
   setRemainingSchema,
   type SetRemainingValues,
   updateProductSchema,
@@ -189,10 +191,36 @@ export async function updateStockItem(id: string, data: UpdateStockValues): Prom
         location,
         expiresAt: toDate(expiresAt),
         dateKind: expiresAt ? (dateKind ?? "BEST_BEFORE") : null,
+        ...(expiresAt && { noDate: false }),
       },
     });
     revalidateStock();
     return {};
+  } catch (e) {
+    return fail(e, "Could not save. Try again.");
+  }
+}
+
+/** One step of the date pass. A null date means the pack carries none. */
+export async function setExpiry(id: string, data: SetExpiryValues): Promise<{ error?: string }> {
+  if (!(await signedIn())) return SIGNED_OUT;
+  const parsedId = idSchema.safeParse(id);
+  const parsed = setExpirySchema.safeParse(data);
+  if (!parsedId.success) return { error: "Invalid id" };
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid data" };
+  const { expiresAt, dateKind } = parsed.data;
+  try {
+    // Only a pack nobody has spoken for: a stale screen must not erase a date saved elsewhere.
+    const { count } = await db.stockItem.updateMany({
+      where: { id, expiresAt: null, noDate: false },
+      data: {
+        expiresAt: toDate(expiresAt),
+        dateKind: expiresAt ? (dateKind ?? "BEST_BEFORE") : null,
+        noDate: expiresAt === null,
+      },
+    });
+    revalidateStock();
+    return count === 0 ? { error: "This pack was already dated." } : {};
   } catch (e) {
     return fail(e, "Could not save. Try again.");
   }

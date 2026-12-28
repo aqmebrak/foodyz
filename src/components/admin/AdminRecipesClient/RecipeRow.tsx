@@ -1,5 +1,6 @@
 "use client";
 
+import { Check, CircleHelp, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -43,19 +44,24 @@ function meta(recipe: Recipe): string {
   return parts.filter(Boolean).join(" · ");
 }
 
+const STATUS = {
+  ready: { icon: Check, className: "text-basil" },
+  check: { icon: CircleHelp, className: "text-caramel" },
+  almost: { icon: X, className: "text-muted-foreground" },
+};
+
 /** Why a recipe is (or isn't quite) possible with the food at home. */
 function AvailabilityNote({ availability }: { availability: NonNullable<Recipe["availability"]> }) {
   if (availability.level === "none") return null;
+  const { icon: Icon, className } = STATUS[availability.level];
   return (
-    <p
-      className={cn(
-        "mt-0.5 line-clamp-1 text-sm font-medium",
-        availability.level === "almost" ? "text-ink/70" : "text-basil",
-      )}
-    >
-      {availability.level === "ready" && "Can cook"}
-      {availability.level === "check" && "Can cook, check amounts"}
-      {availability.level === "almost" && `Missing ${availability.missing.join(", ")}`}
+    <p className={cn("mt-0.5 flex items-center gap-1.5 text-sm font-semibold", className)}>
+      <Icon className="size-3.5 shrink-0" />
+      <span className="line-clamp-1">
+        {availability.level === "ready" && "Ready to cook"}
+        {availability.level === "check" && "Check amounts"}
+        {availability.level === "almost" && `Missing ${availability.missing.join(", ")}`}
+      </span>
     </p>
   );
 }

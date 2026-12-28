@@ -24,6 +24,7 @@ export function fail(e: unknown, fallback: string): { error: string } {
 
 export function revalidateStock() {
   revalidatePath("/inventory");
+  revalidatePath("/inventory/dates");
   revalidatePath("/recipes");
   revalidatePath("/recipes/[slug]", "page");
 }

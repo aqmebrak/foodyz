@@ -20,6 +20,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import {
   Table,
   TableBody,
@@ -34,6 +35,7 @@ import { type TagFormValues, tagSchema } from "@/lib/validations/tag";
 interface Tag {
   id: string;
   name: string;
+  household: boolean;
   _count: { recipes: number };
 }
 
@@ -57,7 +59,7 @@ function TagForm({
 
   const form = useForm<TagFormValues>({
     resolver: standardSchemaResolver(tagSchema) as Resolver<TagFormValues>,
-    defaultValues: { name: "", ...defaultValues },
+    defaultValues: { name: "", household: false, ...defaultValues },
   });
 
   function handleSubmit(data: TagFormValues) {
@@ -86,6 +88,18 @@ function TagForm({
                 <Input {...field} placeholder="Dessert" />
               </FormControl>
               <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="household"
+          render={({ field }) => (
+            <FormItem className="flex min-h-11 items-center gap-3">
+              <FormControl>
+                <Switch checked={field.value ?? false} onCheckedChange={field.onChange} />
+              </FormControl>
+              <FormLabel className="min-h-11 flex-1 items-center">Household (not food)</FormLabel>
             </FormItem>
           )}
         />
@@ -171,7 +185,14 @@ export function TagsClient({ tags }: TagsClientProps) {
               {shown.map((tag) => (
                 <Fragment key={tag.id}>
                   <TableRow>
-                    <TableCell className="font-medium">{tag.name}</TableCell>
+                    <TableCell className="whitespace-normal font-medium">
+                      {tag.name}
+                      {tag.household && (
+                        <span className="ml-2 rounded-full bg-panel px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                          Household
+                        </span>
+                      )}
+                    </TableCell>
                     <TableCell className="text-muted-foreground text-sm">{tag._count.recipes}</TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-1">
@@ -213,7 +234,7 @@ export function TagsClient({ tags }: TagsClientProps) {
                     <TableRow key={`${tag.id}-edit`}>
                       <TableCell colSpan={3} className="bg-panel p-4">
                         <TagForm
-                          defaultValues={{ name: tag.name }}
+                          defaultValues={{ name: tag.name, household: tag.household }}
                           submitLabel="Save changes"
                           onSubmit={(data) => handleUpdate(tag.id, data)}
                           onCancel={() => setEditingId(null)}
