@@ -112,22 +112,22 @@ export function LocationCombobox({
         <span className="flex items-center gap-1.5 truncate">
           {selected ? (
             <>
-              <MapPin className="w-3.5 h-3.5 shrink-0 text-gray-400" />
+              <MapPin className="w-3.5 h-3.5 shrink-0 text-muted-foreground" />
               {selected.name}
             </>
           ) : (
             "Select location…"
           )}
         </span>
-        <ChevronDown className="ml-2 w-4 h-4 shrink-0 text-gray-400" />
+        <ChevronDown className="ml-2 w-4 h-4 shrink-0 text-muted-foreground" />
       </button>
 
       {open && (
-        <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-card border border-gray-200 rounded-md shadow-lg overflow-hidden">
+        <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-card border border-control rounded-md shadow-lg overflow-hidden">
           {/* Search */}
-          <div className="p-2 border-b border-gray-100">
+          <div className="p-2 border-b border-steam">
             <div className="relative">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
               <input
                 autoFocus
                 value={query}
@@ -144,25 +144,25 @@ export function LocationCombobox({
           {/* List */}
           <div className="max-h-48 overflow-y-auto">
             {filtered.length === 0 && !query && (
-              <p className="px-3 py-2 text-sm text-gray-400">No locations yet.</p>
+              <p className="px-3 py-2 text-sm text-muted-foreground">No locations yet.</p>
             )}
             {filtered.length === 0 && query && !creating && (
-              <p className="px-3 py-2 text-sm text-gray-400">No results for &ldquo;{query}&rdquo;.</p>
+              <p className="px-3 py-2 text-sm text-muted-foreground">No results for &ldquo;{query}&rdquo;.</p>
             )}
             {filtered.map((loc) => (
               <button
                 key={loc.id}
                 type="button"
                 onClick={() => handleSelect(loc.id)}
-                className="flex items-center gap-2 w-full px-3 py-2 text-sm text-left cursor-pointer hover:bg-gray-50 transition-colors"
+                className="flex items-center gap-2 w-full px-3 py-2 text-sm text-left cursor-pointer hover:bg-panel transition-colors"
               >
                 <Check
                   className={cn(
-                    "w-3.5 h-3.5 text-emerald-600 shrink-0",
+                    "w-3.5 h-3.5 text-basil shrink-0",
                     value === loc.id ? "opacity-100" : "opacity-0"
                   )}
                 />
-                <MapPin className="w-3 h-3 text-gray-300 shrink-0" />
+                <MapPin className="w-3 h-3 text-control shrink-0" />
                 {loc.name}
               </button>
             ))}
@@ -171,7 +171,7 @@ export function LocationCombobox({
               <button
                 type="button"
                 onClick={() => startCreating(query)}
-                className="flex items-center gap-2 w-full px-3 py-2 text-sm text-emerald-700 cursor-pointer hover:bg-emerald-50 transition-colors border-t border-gray-100"
+                className="flex items-center gap-2 w-full px-3 py-2 text-sm text-basil cursor-pointer hover:bg-basil-tint transition-colors border-t border-steam"
               >
                 <Plus className="w-3.5 h-3.5 shrink-0" />
                 Add &ldquo;{query}&rdquo;
@@ -181,7 +181,7 @@ export function LocationCombobox({
               <button
                 type="button"
                 onClick={() => startCreating()}
-                className="flex items-center gap-2 w-full px-3 py-2 text-sm text-emerald-700 cursor-pointer hover:bg-emerald-50 transition-colors border-t border-gray-100"
+                className="flex items-center gap-2 w-full px-3 py-2 text-sm text-basil cursor-pointer hover:bg-basil-tint transition-colors border-t border-steam"
               >
                 <Plus className="w-3.5 h-3.5 shrink-0" />
                 New location
@@ -191,22 +191,22 @@ export function LocationCombobox({
 
           {/* Inline create form */}
           {creating && (
-            <div className="p-2 border-t border-gray-100 flex flex-col gap-2">
+            <div className="p-2 border-t border-steam flex flex-col gap-2">
               <input
                 autoFocus
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 placeholder="Pastry shop name"
-                className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                className="w-full px-2 py-1.5 text-sm border border-control rounded focus:outline-none focus:ring-1 focus:ring-basil"
               />
               <input
                 value={newMapsUrl}
                 onChange={(e) => setNewMapsUrl(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleCreate()}
                 placeholder="https://www.google.com/maps/place/…"
-                className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                className="w-full px-2 py-1.5 text-sm border border-control rounded focus:outline-none focus:ring-1 focus:ring-basil"
               />
-              {createError && <p className="text-xs text-red-500">{createError}</p>}
+              {createError && <p className="text-xs text-paprika">{createError}</p>}
               <div className="flex gap-2">
                 <Button
                   type="button"

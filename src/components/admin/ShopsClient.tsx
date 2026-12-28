@@ -4,6 +4,7 @@ import { Check, ExternalLink, MapPin, TriangleAlert } from "lucide-react";
 import { useState, useTransition } from "react";
 
 import { updatePastryLocation } from "@/actions/flan";
+import { FlanTabs } from "@/components/admin/FlanTabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { isShortMapsUrl } from "@/lib/maps-url";
@@ -193,10 +194,11 @@ function ShopCard({ shop }: { shop: Shop }) {
 
 export function ShopsClient({ shops }: ShopsClientProps) {
   return (
-    <div className="max-w-4xl p-6 sm:p-8">
+    <div className="max-w-4xl px-4 py-5 md:p-8">
+      <FlanTabs current="shops" />
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Flan shops</h1>
-        <p className="mt-0.5 text-sm text-gray-500">
+        <h1 className="font-display text-2xl font-bold text-ink">Flan shops</h1>
+        <p className="mt-0.5 text-sm text-muted-foreground">
           {shops.length} shop{shops.length !== 1 ? "s" : ""} · rename a shop or edit its Maps URL to move its pin
         </p>
       </div>

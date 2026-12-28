@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { BookOpen, Cake, MapPin, Package, Refrigerator, Scale, Store, Tag } from "lucide-react";
+import { BookOpen, Cake, MapPin, Package, Refrigerator, Scale, Tag } from "lucide-react";
 
 export interface NavItem {
   href: string;
@@ -21,8 +21,7 @@ export const adminNav: NavItem[] = [
   { href: "/tags", label: "Tags", icon: Tag },
   { href: "/ingredients", label: "Ingredients", icon: Package },
   { href: "/units", label: "Units", icon: Scale },
-  { href: "/flans", label: "Manage flans", icon: Cake, exact: true },
-  { href: "/flans/shops", label: "Flan shops", icon: Store },
+  { href: "/flans", label: "Manage flans", icon: Cake },
 ];
 
 export function isNavActive(pathname: string, { href, exact }: NavItem): boolean {

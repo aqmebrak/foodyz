@@ -13,7 +13,7 @@ test.describe("Desktop sidebar", () => {
     for (const name of ["Recipes", "Inventory", "Flan map"]) {
       await expect(main.getByRole("link", { name })).toBeVisible();
     }
-    for (const name of ["Tags", "Ingredients", "Units", "Manage flans", "Flan shops"]) {
+    for (const name of ["Tags", "Ingredients", "Units", "Manage flans"]) {
       await expect(main.getByRole("link", { name })).toHaveCount(0);
     }
 
@@ -24,7 +24,7 @@ test.describe("Desktop sidebar", () => {
     await admin.click();
     await expect(admin).toHaveAttribute("aria-expanded", "true");
     const adminNav = page.getByRole("navigation", { name: "Admin" });
-    for (const name of ["Tags", "Ingredients", "Units", "Manage flans", "Flan shops"]) {
+    for (const name of ["Tags", "Ingredients", "Units", "Manage flans"]) {
       await expect(adminNav.getByRole("link", { name })).toBeVisible();
     }
   });
@@ -32,14 +32,22 @@ test.describe("Desktop sidebar", () => {
   test("opens the Admin submenu on an admin route and marks the page as current", async ({ page }) => {
     await page.goto("/flans/shops");
     await expect(page.getByRole("button", { name: "Admin" })).toHaveAttribute("aria-expanded", "true");
-    await expect(
-      page.getByRole("navigation", { name: "Admin" }).getByRole("link", { name: "Flan shops" }),
-    ).toHaveAttribute("aria-current", "page");
+    const admin = page.getByRole("navigation", { name: "Admin" });
+    // One entry for both flan screens.
+    await expect(admin.getByRole("link", { name: "Manage flans" })).toHaveAttribute("aria-current", "page");
+    await expect(admin.getByRole("link", { name: "Flan shops" })).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Flan shops" })).toBeVisible();
-    // "Manage flans" (/flans) is a sibling, not the parent: it must not light up too.
-    await expect(
-      page.getByRole("navigation", { name: "Admin" }).getByRole("link", { name: "Manage flans" }),
-    ).not.toHaveAttribute("aria-current", "page");
+  });
+
+  test("tabs move between the flans and their shops", async ({ page }) => {
+    await page.goto("/flans");
+    const tabs = page.getByRole("navigation", { name: "Flans admin" });
+    await expect(tabs.getByRole("link", { name: "Flans" })).toHaveAttribute("aria-current", "page");
+    await tabs.getByRole("link", { name: "Shops" }).click();
+    await expect(page).toHaveURL(/\/flans\/shops$/);
+    await expect(tabs.getByRole("link", { name: "Shops" })).toHaveAttribute("aria-current", "page");
+    await tabs.getByRole("link", { name: "Flans" }).click();
+    await expect(page.getByRole("heading", { name: "Flans", exact: true })).toBeVisible();
   });
 
   test("Recipes stays highlighted on the new-recipe page", async ({ page }) => {
@@ -71,10 +79,11 @@ test.describe("Phone navigation", () => {
     ).toHaveAttribute("aria-current", "page");
   });
 
-  test("More sheet links to the shop editing view", async ({ page }) => {
+  test("the shop editing view is reached through Manage flans", async ({ page }) => {
     await page.goto("/recipes");
     await page.getByRole("button", { name: "More" }).click();
-    await page.getByRole("link", { name: "Flan shops" }).click();
+    await page.getByRole("link", { name: "Manage flans" }).click();
+    await page.getByRole("link", { name: "Shops" }).click();
     await expect(page).toHaveURL(/\/flans\/shops$/);
   });
 });

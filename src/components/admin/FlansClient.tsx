@@ -12,6 +12,7 @@ import {
   uploadFlanPhoto,
 } from "@/actions/flan";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
+import { FlanTabs } from "@/components/admin/FlanTabs";
 import type { PastryLocation } from "@/components/flan/LocationCombobox";
 import { LocationCombobox } from "@/components/flan/LocationCombobox";
 import { Button } from "@/components/ui/button";
@@ -64,7 +65,7 @@ function StarRating({
           <Star
             className={cn(
               "w-5 h-5",
-              star <= value ? "fill-amber-400 text-amber-400" : "text-gray-300"
+              star <= value ? "fill-yolk text-yolk" : "text-control"
             )}
           />
         </button>
@@ -118,14 +119,14 @@ function FlanForm({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
       {error && (
-        <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">
+        <p className="text-sm text-paprika bg-paprika-tint border border-paprika/40 rounded px-3 py-2">
           {error}
         </p>
       )}
 
       <div className="grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-1">
-          <label className="text-xs font-medium text-gray-600">Flan name *</label>
+          <label className="text-xs font-medium text-muted-foreground">Flan name *</label>
           <Input
             value={form.name}
             onChange={(e) => set("name", e.target.value)}
@@ -134,7 +135,7 @@ function FlanForm({
           />
         </div>
         <div className="flex flex-col gap-1">
-          <label className="text-xs font-medium text-gray-600">Location *</label>
+          <label className="text-xs font-medium text-muted-foreground">Location *</label>
           <LocationCombobox
             value={form.locationId}
             onChange={(id) => set("locationId", id)}
@@ -149,15 +150,15 @@ function FlanForm({
 
       <div className="grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-1">
-          <label className="text-xs font-medium text-gray-600">Rating</label>
+          <label className="text-xs font-medium text-muted-foreground">Rating</label>
           <StarRating value={form.rating} onChange={(v) => set("rating", v)} />
         </div>
         <div className="flex flex-col gap-1">
-          <label className="text-xs font-medium text-gray-600">Photo</label>
+          <label className="text-xs font-medium text-muted-foreground">Photo</label>
           <Input type="file" accept="image/*" onChange={handlePhoto} disabled={uploading} />
-          {uploading && <p className="text-xs text-gray-400">Uploading…</p>}
+          {uploading && <p className="text-xs text-muted-foreground">Uploading…</p>}
           {form.photoUrl && !uploading && (
-            <div className="relative w-full h-24 rounded-md overflow-hidden bg-gray-100 mt-1">
+            <div className="relative w-full h-24 rounded-md overflow-hidden bg-panel mt-1">
               <Image src={form.photoUrl} alt="Preview" fill className="object-cover" />
             </div>
           )}
@@ -170,13 +171,13 @@ function FlanForm({
             type="checkbox"
             checked={form.tried}
             onChange={(e) => set("tried", e.target.checked)}
-            className="w-4 h-4 rounded accent-emerald-600"
+            className="w-4 h-4 rounded accent-basil"
           />
-          <span className="text-sm font-medium text-gray-700">Tried</span>
+          <span className="text-sm font-medium text-ink">Tried</span>
         </label>
         {form.tried && (
           <div className="flex flex-col gap-1 flex-1">
-            <label className="text-xs font-medium text-gray-600">Date tried</label>
+            <label className="text-xs font-medium text-muted-foreground">Date tried</label>
             <Input
               type="date"
               value={form.triedAt ?? ""}
@@ -187,7 +188,7 @@ function FlanForm({
       </div>
 
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-gray-600">Comment</label>
+        <label className="text-xs font-medium text-muted-foreground">Comment</label>
         <Textarea
           value={form.comment ?? ""}
           onChange={(e) => set("comment", e.target.value)}
@@ -228,11 +229,12 @@ export function FlansClient({ flans, locations: initialLocations }: FlansClientP
   }
 
   return (
-    <div className="p-6 sm:p-8 max-w-4xl">
+    <div className="px-4 py-5 md:p-8 max-w-4xl">
+      <FlanTabs current="flans" />
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Flans 🍮</h1>
-          <p className="text-sm text-gray-500 mt-0.5">
+          <h1 className="font-display text-2xl font-bold text-ink">Flans</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">
             {flans.length} total · {locationsList.length} location{locationsList.length !== 1 ? "s" : ""}
           </p>
         </div>
@@ -243,8 +245,8 @@ export function FlansClient({ flans, locations: initialLocations }: FlansClientP
       </div>
 
       {showNew && (
-        <div className="mb-6 p-4 rounded-lg border border-emerald-200 bg-emerald-50">
-          <h2 className="text-sm font-semibold text-gray-700 mb-3">New flan</h2>
+        <div className="mb-6 p-4 rounded-lg border border-basil/30 bg-basil-tint">
+          <h2 className="text-sm font-semibold text-ink mb-3">New flan</h2>
           <FlanForm
             defaultValues={EMPTY}
             locations={locationsList}
@@ -257,16 +259,16 @@ export function FlansClient({ flans, locations: initialLocations }: FlansClientP
 
       <div className="flex flex-col gap-3">
         {flans.length === 0 && !showNew && (
-          <p className="text-sm text-gray-400 py-8 text-center">
+          <p className="text-sm text-muted-foreground py-8 text-center">
             No flans yet. Add your first one!
           </p>
         )}
 
         {flans.map((flan) => (
-          <div key={flan.id} data-testid="flan-row" className="rounded-lg border border-gray-100 bg-card p-4">
+          <div key={flan.id} data-testid="flan-row" className="rounded-lg border border-steam bg-card p-4">
             {editingId === flan.id ? (
               <>
-                <h2 className="text-sm font-semibold text-gray-700 mb-3">
+                <h2 className="text-sm font-semibold text-ink mb-3">
                   Editing: {flan.name}
                 </h2>
                 <FlanForm
@@ -288,45 +290,45 @@ export function FlansClient({ flans, locations: initialLocations }: FlansClientP
             ) : (
               <div className="flex items-start gap-4">
                 {flan.photoUrl ? (
-                  <div className="relative w-16 h-16 rounded-md overflow-hidden shrink-0 bg-gray-100">
+                  <div className="relative w-16 h-16 rounded-md overflow-hidden shrink-0 bg-panel">
                     <Image src={flan.photoUrl} alt={flan.name} fill className="object-cover" />
                   </div>
                 ) : (
-                  <div className="w-16 h-16 rounded-md bg-amber-50 flex items-center justify-center shrink-0 text-2xl">
+                  <div className="w-16 h-16 rounded-md bg-caramel-tint flex items-center justify-center shrink-0 text-2xl">
                     🍮
                   </div>
                 )}
 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="font-semibold text-gray-900">{flan.name}</h3>
+                    <h3 className="font-semibold text-ink">{flan.name}</h3>
                     {flan.tried ? (
-                      <span className="text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-medium">
+                      <span className="text-xs bg-basil-tint text-basil px-2 py-0.5 rounded-full font-medium">
                         Tried{flan.triedAt ? ` · ${flan.triedAt.toLocaleDateString("fr-FR")}` : ""}
                       </span>
                     ) : (
-                      <span className="text-xs bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full">
+                      <span className="text-xs bg-panel text-muted-foreground px-2 py-0.5 rounded-full">
                         Not tried
                       </span>
                     )}
                   </div>
-                  <p className="text-sm text-gray-500 mt-0.5 truncate">{flan.location.name}</p>
+                  <p className="text-sm text-muted-foreground mt-0.5 truncate">{flan.location.name}</p>
                   <div className="flex items-center gap-1 mt-1">
                     {[1, 2, 3, 4, 5].map((star) => (
                       <Star
                         key={star}
                         className={cn(
                           "w-3.5 h-3.5",
-                          star <= flan.rating ? "fill-amber-400 text-amber-400" : "text-gray-200"
+                          star <= flan.rating ? "fill-yolk text-yolk" : "text-control"
                         )}
                       />
                     ))}
                     {flan.rating > 0 && (
-                      <span className="text-xs text-gray-400 ml-1">{flan.rating}/5</span>
+                      <span className="text-xs text-muted-foreground ml-1">{flan.rating}/5</span>
                     )}
                   </div>
                   {flan.comment && (
-                    <p className="text-xs text-gray-500 mt-1 italic line-clamp-2">{flan.comment}</p>
+                    <p className="text-xs text-muted-foreground mt-1 italic line-clamp-2">{flan.comment}</p>
                   )}
                 </div>
 
@@ -334,7 +336,7 @@ export function FlansClient({ flans, locations: initialLocations }: FlansClientP
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="max-md:size-11 text-gray-400 hover:text-gray-700 cursor-pointer"
+                    className="max-md:size-11 text-muted-foreground hover:text-ink cursor-pointer"
                     onClick={() => { setEditingId(flan.id); setShowNew(false); }}
                   >
                     <Pencil className="w-4 h-4" />
@@ -347,7 +349,7 @@ export function FlansClient({ flans, locations: initialLocations }: FlansClientP
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="max-md:size-11 text-gray-400 hover:text-red-500 cursor-pointer"
+                        className="max-md:size-11 text-muted-foreground hover:text-paprika cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </Button>
