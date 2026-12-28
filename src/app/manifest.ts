@@ -12,8 +12,8 @@ export default function manifest(): MetadataRoute.Manifest {
     orientation: "portrait",
     categories: ["food", "lifestyle"],
     display: "standalone",
-    background_color: "#EDF1E8",
-    theme_color: "#EDF1E8",
+    background_color: "#FBFCFA",
+    theme_color: "#FBFCFA",
     shortcuts: [
       {
         name: "New recipe",

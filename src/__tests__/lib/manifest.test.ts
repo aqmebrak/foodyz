@@ -20,8 +20,9 @@ describe("web app manifest", () => {
     expect(m.shortcuts?.map((s) => s.url)).toEqual(["/recipes/new", "/flan"]);
   });
 
-  it("theme_color matches viewport theme color", () => {
-    expect(m.theme_color).toBe("#EDF1E8");
+  it("theme_color and background_color are the page colour", () => {
+    expect(m.theme_color).toBe("#FBFCFA");
+    expect(m.background_color).toBe("#FBFCFA");
   });
 
   it("still has 192, 512 and maskable icons", () => {
